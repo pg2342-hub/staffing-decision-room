@@ -31,6 +31,20 @@ def interval_metrics(arrivals_per_hour: float, aht_min: float, agents: int, targ
     return {"sl": sl, "asa_min": asa, "occ": load / agents, "pw": pw}
 
 
+RAND_CAP = 30.0  # minutes; an hour is too short for a queue near capacity to reach its long-run wait
+
+
+def random_wait(arrivals_per_hour: float, aht_min: float, agents: float) -> float:
+    """Random-arrival wait for a fractional number of agents, capped at RAND_CAP.
+
+    At or over capacity the fluid backlog carries the wait, so this returns 0 there."""
+    load = arrivals_per_hour * aht_min / 60.0
+    if arrivals_per_hour <= 0 or agents <= load:
+        return 0.0
+    n = max(math.ceil(agents), math.floor(load) + 1)
+    return min(erlang_c(n, load) * aht_min / (agents - load), RAND_CAP)
+
+
 def agents_needed(arrivals_per_hour: float, aht_min: float, target_min: float, sl_goal: float, max_occ: float = 0.9) -> int:
     """Fewest agents that meet the service-level goal and keep occupancy at or below max_occ."""
     if arrivals_per_hour <= 0:

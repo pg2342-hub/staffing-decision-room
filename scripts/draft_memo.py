@@ -18,12 +18,12 @@ SYSTEM = """You write a one-page decision memo for a support leader about one st
 
 You get the numbers from a queue model built on that team's real contact history. Use only those numbers, written exactly as given (for example "26 minutes", "79%", "18"). Do not round, convert, add, or derive new numbers. Words like "one site" or "two weeks" are fine only if a fact supports them; when in doubt, leave the number out.
 
-Write for a busy VP of Support. Plain words, short sentences, no jargon, no hype, no dashes, no colons. Say what is uncertain. The model misses real waits by the stated typical miss, so the memo should say the test exists to check it.
+Write for a busy VP of Support. Plain words, short sentences, no jargon, no hype, no dashes, no colons. Say what is uncertain. The model misses real waits by the stated typical miss, so the memo should say the test exists to check it. Agent hours are inferred, not a real schedule (see agent_hours_are); say so once, and give the handle-time sensitivity numbers in the test section. When the AI only runs off-hours, say it runs in the hours that had no one on shift before the change, and show how much of the gain comes from the schedule change alone. Do not start any sentence with So.
 
 Fields:
 - decision: two or three sentences. What to change and the main expected result.
 - what_changes: what agents and the AI agent actually do differently, hour by hour in plain words. Say the total agent hours stay the same if they do.
-- test: how to run it at one site, for practical_test_length, and what to measure each day. If days_to_see_overnight_gain is short, say the main gain should show within that many days. If it or the daytime slowdown check would take far longer than the test, say plainly that the test cannot prove that part statistically, and that stop rules guard it instead. share_of_contacts_ai_could_handle_alone is the share of contacts the AI agent could resolve with no person, not the share it sees.
+- test: how to run it at one site, for practical_test_length, and what to measure each day. If days_to_see_overnight_gain is short, say the main gain should show within that many days. If it or the daytime slowdown check would take far longer than the test, say plainly that the test cannot prove that part statistically, and that stop rules guard it instead. share_of_contacts_ai_could_handle_alone is the share of all contacts the AI agent could resolve with no person. ai_close_rate_assumed applies to that share only, and ai_closed_share_of_all_contacts is what it closes out of all contacts; never call the 60% a share of everything it tries.
 - stop_rules: two to four short rules that end the test early.
 - prove_wrong: two or three results that would show the model was wrong.
 - ask: one or two sentences on what to ask the VP of Support for to start. If step_two facts are given and the decision is AI only off-hours, mention AI all day as the second step once the first holds, with its numbers."""
@@ -66,7 +66,10 @@ def bad_numbers(memo, facts):
 
 def bad_style(memo):
     text = memo_text(memo)
-    return [c for c in ("\u2014", "\u2013", ":") if c in text]
+    bad = [c for c in ("\u2014", "\u2013", ":") if c in text]
+    if re.search(r"(^|[.!?]\s+)So\b", text):
+        bad.append("sentence starting with So")
+    return bad
 
 
 def draft(client, facts, setting, note=None):

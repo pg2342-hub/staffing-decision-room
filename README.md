@@ -14,12 +14,12 @@ The public Customer Support on Twitter corpus (about 2.8 million tweets between 
 
 ## How it works
 
-1. **Queue model.** Each team's average week is replayed in five-minute steps. Agents clear contacts at the rate the team really cleared work that hour, and work left over carries into the next hour. A contact's wait is the time to clear the queue ahead of it, plus the usual random wait when there is spare capacity (Erlang C), plus its handle time. The model is checked against the real median first response for each hour: it misses by 5% for consumer electronics and about 27% for the other two.
+1. **Queue model.** Each team's average week is replayed in five-minute steps. Agents clear contacts at the rate the team really cleared work that hour, and work left over carries into the next hour. A contact's wait is the time to clear the queue ahead of it, plus the usual random wait when there is spare capacity (Erlang C with fractional agents, capped at 30 minutes), plus its handle time. Agent-hours are inferred from how fast each team cleared contacts at an assumed handle time, since the data has no schedules. One capacity factor per team is fitted to the real median first response by hour; after that fit the model misses by 5% for consumer electronics and 25% to 30% for the other two.
 2. **Request mix.** Claude (claude-opus-5-5, Batches API) read 500 random first contacts per team twice, independently, and tagged the request type and whether an AI agent could finish it alone, prepare it for a person, or should leave it to a person. Only contacts both passes agreed were "alone" count toward the AI lever. The two passes agreed on 76% to 83% of contacts.
 3. **Recommendation.** Code searches the levers for each team. Step one stays headcount-neutral and keeps the AI agent to hours with no one on shift; it only turns the AI on all day where step one does nothing. It never accepts a worse daytime wait.
 4. **Memo.** Claude drafts the memo from those numbers only. Code then pulls every number out of the memo and rejects any that is not in the results, with one retry. Test lengths come from how much the real daily waits swing.
 
-Result for consumer electronics: moving 18 of 139 daily agent-hours into the night, with the AI agent covering only the empty hours, takes the median first response from 81 to 26 minutes and the overnight wait from 5.9 hours to 60 minutes, with no added hours.
+Result for consumer electronics: the model predicts that moving 18 of about 139 inferred daily agent-hours into the night takes the median first response from 81 to 46 minutes, and letting the AI agent answer in the hours that had no one on shift takes it to 26 minutes, with no added hours. At an assumed 4 minutes per contact instead of 6, the same move gives 79 to 59 minutes, which is what a one-site test would settle.
 
 ## Run it yourself
 

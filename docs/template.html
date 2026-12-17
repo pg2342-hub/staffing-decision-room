@@ -71,7 +71,7 @@ table.t td.r,table.t th.r{text-align:right}
  .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
  .memo .mb{grid-template-columns:1fr}
 }
-@media (max-width:640px){.out,.ctl{padding:18px}.tile .v{font-size:26px}}
+@media (max-width:640px){#fit-t th:nth-child(2),#fit-t td:nth-child(2),#fit-t th:nth-child(3),#fit-t td:nth-child(3){display:none}.out,.ctl{padding:18px}.tile .v{font-size:26px}}
 </style></head><body><main>
 
 <div class="head">
@@ -104,12 +104,12 @@ table.t td.r,table.t th.r{text-align:right}
     <div>
       <span class="lbl" id="mode-l">AI agent answers</span>
       <div class="seg" role="radiogroup" aria-labelledby="mode-l" id="mode">
-        <button type="button" role="radio" aria-checked="true" data-v="offhours">When no one is on shift</button>
+        <button type="button" role="radio" aria-checked="true" data-v="offhours">Hours unstaffed today</button>
         <button type="button" role="radio" aria-checked="false" data-v="always">All day</button>
       </div>
     </div>
     <div>
-      <label for="aht">Agent minutes per contact<span class="sub">An assumption. It changes agent counts, not the hours the team covered.</span></label>
+      <label for="aht">Agent minutes per contact<span class="sub">An assumption. Agent-hours are inferred from how fast the team cleared contacts, so this changes them too.</span></label>
       <input type="range" id="aht" min="3" max="12" step="0.5" value="6">
       <div class="val" id="aht-v"></div>
     </div>
@@ -139,7 +139,7 @@ table.t td.r,table.t th.r{text-align:right}
 <div class="layout">
 <div class="content">
   <h2 id="fit">Does the model match what really happened?</h2>
-  <p class="point">The model gets only two things from the data: how many contacts arrived each hour, and how many the team actually cleared each hour. It is not fitted to the waits. The waits it predicts are then checked against the real median first-response time for each hour.</p>
+  <p class="point">The model takes two things from the data: how many contacts arrived each hour, and how many the team actually cleared each hour. One capacity factor per team is then fitted so the predicted waits line up with the real median first response by hour. The table shows how far they still miss.</p>
   <div class="scroll"><table class="t" id="fit-t"><thead><tr><th>Team</th><th class="r">Days</th><th class="r">Contacts a day</th><th class="r">Typical miss, by hour</th><th>Read it as</th></tr></thead><tbody></tbody></table></div>
 
   <h2 id="mix">What an AI agent could take</h2>
@@ -148,7 +148,7 @@ table.t td.r,table.t th.r{text-align:right}
   <p class="note" id="mix-note"></p>
 
   <h2 id="how">How it works</h2>
-  <p class="point">Each team's average week is replayed in five-minute steps. Contacts join one queue. Agents on shift clear it at the rate the team really cleared work that hour. Work left over carries into the next hour, so a night with nobody on shift builds a backlog the morning has to drain. A contact's wait is the time for the queue ahead of it to clear, plus the usual random wait when the hour has spare capacity, plus its own handle time. An AI-closed contact is answered in about a minute.</p>
+  <p class="point">Each team's average week is replayed in five-minute steps. Contacts join one queue. Agents on shift clear it at the rate the team really cleared work that hour. Work left over carries into the next hour, so a night with nobody on shift builds a backlog the morning has to drain. A contact's wait is the time for the queue ahead of it to clear, plus the usual random wait when the hour has spare capacity (capped at 30 minutes, since an hour is too short for a busy queue to reach its long-run wait), plus its own handle time. An AI-closed contact is answered in about a minute. Agent-hours are inferred from how fast the team cleared contacts at the handle time you set; the data has no real schedules.</p>
   <p class="note">The memo for each team was drafted by Claude from the numbers for the recommended setting, and code checked that every number in it appears in those results. The test length comes from how much the real daily waits swing from day to day.</p>
 </div>
 
@@ -166,6 +166,7 @@ python3 scripts/build_demo.py</pre></div>
 <script>
 const DATA=/*DATA*/;
 const MEMOS=/*MEMOS*/;
+const FIT_NOTES={'consumer-electronics':'Close match through the night and day: the unstaffed night builds a backlog the morning drains, and the model reproduces it. It underrates the 11 PM hour, when the backlog starts.','online-retail':'Rougher fit at small numbers: real waits stay near 10 minutes around the clock, and the model overstates the evening by 10 to 20 minutes.','cable-internet':'Right shape, rougher fit: the model has the overnight backlog but clears it too early, so it underrates waits from 6 to 9 AM.'};
 const $=id=>document.getElementById(id);
 const TYPE_NAMES={order_or_delivery_status:"Order or delivery status",refund_return_or_cancel:"Refund, return or cancel",account_access:"Account access",billing_or_payment:"Billing or payment",service_outage_or_bug:"Outage or bug",how_to_or_product_question:"How-to or product question",complaint_without_a_request:"Complaint, no request",other_or_unclear:"Other or unclear"};
 let team=DATA.teams[0];
@@ -186,7 +187,7 @@ function buildTeams(){
 }
 function setTeam(){
   $('team-facts').textContent=`${team.contacts_per_day} contacts a day over ${team.days} days, ${team.start} to ${team.end}`;
-  const types=team.mix?Object.entries(team.mix.full_by_type).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]):[];
+  const types=team.mix?Object.entries(team.mix.full_by_type).filter(([,v])=>v>=0.005).sort((a,b)=>b[1]-a[1]):[];
   $('types').innerHTML=types.length?types.map(([k,v])=>`<label><input type="checkbox" value="${k}" ${SKIP.includes(k)?'':'checked'}> ${TYPE_NAMES[k]||k}<span class="pct">${pct(v)}</span></label>`).join(''):'<span class="val">Tags not loaded</span>';
   $('types').querySelectorAll('input').forEach(c=>c.onchange=update);
   loadRec();
@@ -243,7 +244,7 @@ function memo(o){
 }
 
 function tables(){
-  $('fit-t').querySelector('tbody').innerHTML=DATA.teams.map(t=>`<tr><td>${t.label}</td><td class="r n">${t.days}</td><td class="r n">${t.contacts_per_day}</td><td class="r n">${Math.round(t.fit_median_abs_pct_error*100)}%</td><td>${t.fit_median_abs_pct_error<0.1?'Close match: the overnight backlog drives the waits, and the model reproduces it':'Right shape, rougher fit: waits are short, so small timing effects the model leaves out matter more'}</td></tr>`).join('');
+  $('fit-t').querySelector('tbody').innerHTML=DATA.teams.map(t=>`<tr><td>${t.label}</td><td class="r n">${t.days}</td><td class="r n">${t.contacts_per_day}</td><td class="r n">${Math.round(t.fit_median_abs_pct_error*100)}%</td><td>${FIT_NOTES[t.id]||''}</td></tr>`).join('');
   $('mix-t').querySelector('tbody').innerHTML=DATA.teams.filter(t=>t.mix).map(t=>{const s=t.mix.scope;return `<tr><td>${t.label}</td><td><div class="bar" title="Agent alone ${pct(s.full)}, prepares ${pct(s.assist)}, person ${pct(s.human)}"><span class="f" style="width:${s.full*100}%"></span><span class="a" style="width:${s.assist*100}%"></span><span class="h" style="width:${s.human*100}%"></span></div></td><td class="r n">${pct(s.full)}</td><td class="r n">${pct(t.mix.agreement)}</td></tr>`}).join('');
   const any=DATA.teams.find(t=>t.mix);
   if(any) $('mix-note').textContent=`Green: an AI agent could finish it alone. Light green: it could gather details and prepare the answer, but a person acts. Black: a person from the start. The levers use only the first group, and only for the messages both passes agreed on.`;

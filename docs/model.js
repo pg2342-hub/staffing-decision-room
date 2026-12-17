@@ -15,6 +15,13 @@
     const pw = erlangC(agents, load);
     return { sl: 1 - pw * Math.exp(-(agents - load) * target / aht), asa: pw * aht / (agents - load) };
   }
+  const RAND_CAP = 30; // an hour is too short for a queue near capacity to reach its long-run wait
+  function randomWait(lam, aht, agents) {
+    const load = lam * aht / 60;
+    if (lam <= 0 || agents <= load) return 0;
+    const n = Math.max(Math.ceil(agents), Math.floor(load) + 1);
+    return Math.min(erlangC(n, load) * aht / (agents - load), RAND_CAP);
+  }
   // weekContacts, schedule: 7x24 arrays. Returns 7x24 predicted first-response minutes for a contact arriving mid-hour.
   function weekWaits(weekContacts, schedule, aht) {
     const n = 7 * 24 * 60 / STEP;
@@ -39,14 +46,13 @@
         j = mid;
         let backlog = (k - mid) * STEP;
         if (k === D.length - 1 && D[k] < target - 1e-9) backlog += 10080;
-        const m = intervalMetrics(weekContacts[d][h], aht, Math.max(Math.round(schedule[d][h]), 0), 15);
-        const rand = (schedule[d][h] > 0 && isFinite(m.asa) && backlog === 0) ? m.asa : 0;
+        const rand = backlog === 0 ? randomWait(weekContacts[d][h], aht, schedule[d][h]) : 0;
         row.push(backlog + rand + aht);
       }
       out.push(row);
     }
     return out;
   }
-  const api = { erlangC, intervalMetrics, weekWaits };
+  const api = { erlangC, intervalMetrics, randomWait, weekWaits };
   if (typeof module !== 'undefined') module.exports = api; else root.SDR = api;
 })(this);

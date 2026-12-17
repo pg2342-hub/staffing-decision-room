@@ -3,11 +3,11 @@
 Contacts arrive at each hour's real average rate. Agents on shift work the queue first in, first
 out; each contact takes `aht` minutes of agent time. Work not done in an hour carries over, so an
 unstaffed night builds a backlog that the morning shift drains. A contact's predicted first-response
-time = time until the backlog ahead of it clears + random-arrival wait (Erlang C, only when the hour
-is not overloaded) + its own handle time. Two passes over the week; the second is measured.
+time = time until the backlog ahead of it clears + random-arrival wait (Erlang C with fractional agents,
+capped at 30 minutes, only when the hour is not overloaded) + its own handle time. Two passes over the week; the second is measured.
 """
 import math
-from erlang import interval_metrics
+from erlang import random_wait
 
 STEP = 5  # minutes
 
@@ -37,8 +37,7 @@ def week_waits(week_contacts, schedule, aht):
             backlog_wait = (k - mid) * STEP
             if k == len(D) - 1 and D[k] < target - 1e-9:
                 backlog_wait += 10080  # never cleared within the horizon
-            m = interval_metrics(week_contacts[d][h], aht, max(int(round(schedule[d][h])), 0), 15)
-            rand_wait = m["asa_min"] if (schedule[d][h] > 0 and math.isfinite(m["asa_min"]) and backlog_wait == 0) else 0.0
+            rand_wait = random_wait(week_contacts[d][h], aht, schedule[d][h]) if backlog_wait == 0 else 0.0
             out[d][h] = backlog_wait + rand_wait + aht
     return out
 
