@@ -23,7 +23,7 @@ Write for a busy VP of Support. Plain words, short sentences, no jargon, no hype
 Fields:
 - decision: two or three sentences. What to change and the main expected result.
 - what_changes: what agents and the AI agent actually do differently, hour by hour in plain words. Say the total agent hours stay the same if they do.
-- test: how to run it at one site, how long, and what to measure. Use days_to_see_overnight_gain for length when it is a number. If ruling out a daytime slowdown would take far longer, say so and say that is why stop rules guard the daytime instead.
+- test: how to run it at one site, for practical_test_length, and what to measure each day. If days_to_see_overnight_gain is short, say the main gain should show within that many days. If it or the daytime slowdown check would take far longer than the test, say plainly that the test cannot prove that part statistically, and that stop rules guard it instead. share_of_contacts_ai_could_handle_alone is the share of contacts the AI agent could resolve with no person, not the share it sees.
 - stop_rules: two to four short rules that end the test early.
 - prove_wrong: two or three results that would show the model was wrong.
 - ask: one or two sentences on what to ask the VP of Support for to start. If step_two facts are given and the decision is AI only off-hours, mention AI all day as the second step once the first holds, with its numbers."""

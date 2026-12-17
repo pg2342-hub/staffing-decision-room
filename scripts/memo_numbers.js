@@ -34,7 +34,7 @@ for (const t of D.teams) {
     facts: {
       team: t.label, days_of_data: t.days, contacts_per_day: t.contacts_per_day,
       agent_hours_moved_per_day: o.moveK, agent_hours_per_day: Math.round(r.agentHours),
-      ai_close_rate_assumed: Math.round(CONTAIN * 100) + '%', ai_alone_share_of_contacts: Math.round(full * 100) + '%',
+      ai_close_rate_assumed: Math.round(CONTAIN * 100) + '%', share_of_contacts_ai_could_handle_alone: Math.round(full * 100) + '%',
       ai_closed_per_day: Math.round(r.aiClosedPerDay), ai_hours: o.aiMode === 'offhours' ? 'only when no one is on shift' : 'all day',
       median_today: fm(base.median), median_new: fm(r.median),
       within_hour_today: Math.round(base.within60 * 100) + '%', within_hour_new: Math.round(r.within60 * 100) + '%',
@@ -44,6 +44,7 @@ for (const t of D.teams) {
       real_overnight_daily_swing: fm(t.night_daily_sd), real_daytime_daily_swing: fm(t.day_daily_sd),
       days_to_see_overnight_gain: isFinite(nightDays) ? nightDays : 'not measurable',
       days_to_rule_out_15_minute_daytime_slowdown: dayGuardDays,
+      practical_test_length: (isFinite(nightDays) && nightDays <= 28) ? (nightDays <= 14 ? '2 weeks' : '4 weeks') : '4 weeks',
       step_two_ai_all_day_median: fm(r2.median), step_two_ai_all_day_daytime_wait: fm(r2.day),
       step_two_ai_closed_per_day: Math.round(r2.aiClosedPerDay),
     },
