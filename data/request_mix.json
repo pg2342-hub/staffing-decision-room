@@ -1,0 +1,95 @@
+{
+ "AmazonHelp": {
+  "n": 500,
+  "agreement": 0.798,
+  "scope_agreement": 0.862,
+  "type_agreement": 0.924,
+  "scope": {
+   "full": 0.31,
+   "assist": 0.214,
+   "human": 0.338,
+   "disagree": 0.138
+  },
+  "types": {
+   "complaint_without_a_request": 0.246,
+   "order_or_delivery_status": 0.228,
+   "other_or_unclear": 0.152,
+   "how_to_or_product_question": 0.11,
+   "refund_return_or_cancel": 0.102,
+   "billing_or_payment": 0.068,
+   "service_outage_or_bug": 0.066,
+   "account_access": 0.028
+  },
+  "full_by_type": {
+   "how_to_or_product_question": 0.1,
+   "order_or_delivery_status": 0.074,
+   "other_or_unclear": 0.07,
+   "complaint_without_a_request": 0.026,
+   "service_outage_or_bug": 0.016,
+   "refund_return_or_cancel": 0.012,
+   "billing_or_payment": 0.01,
+   "account_access": 0.002
+  }
+ },
+ "AppleSupport": {
+  "n": 500,
+  "agreement": 0.76,
+  "scope_agreement": 0.796,
+  "type_agreement": 0.938,
+  "scope": {
+   "full": 0.308,
+   "assist": 0.192,
+   "human": 0.296,
+   "disagree": 0.204
+  },
+  "types": {
+   "service_outage_or_bug": 0.636,
+   "how_to_or_product_question": 0.128,
+   "complaint_without_a_request": 0.124,
+   "other_or_unclear": 0.058,
+   "billing_or_payment": 0.018,
+   "account_access": 0.012,
+   "order_or_delivery_status": 0.012,
+   "refund_return_or_cancel": 0.012
+  },
+  "full_by_type": {
+   "service_outage_or_bug": 0.19,
+   "how_to_or_product_question": 0.102,
+   "account_access": 0.004,
+   "order_or_delivery_status": 0.004,
+   "other_or_unclear": 0.004,
+   "complaint_without_a_request": 0.002,
+   "billing_or_payment": 0.002
+  }
+ },
+ "comcastcares": {
+  "n": 500,
+  "agreement": 0.834,
+  "scope_agreement": 0.88,
+  "type_agreement": 0.946,
+  "scope": {
+   "full": 0.184,
+   "assist": 0.184,
+   "human": 0.512,
+   "disagree": 0.12
+  },
+  "types": {
+   "service_outage_or_bug": 0.424,
+   "complaint_without_a_request": 0.26,
+   "other_or_unclear": 0.104,
+   "how_to_or_product_question": 0.094,
+   "billing_or_payment": 0.086,
+   "refund_return_or_cancel": 0.016,
+   "order_or_delivery_status": 0.01,
+   "account_access": 0.006
+  },
+  "full_by_type": {
+   "service_outage_or_bug": 0.102,
+   "how_to_or_product_question": 0.064,
+   "billing_or_payment": 0.008,
+   "complaint_without_a_request": 0.004,
+   "other_or_unclear": 0.004,
+   "order_or_delivery_status": 0.002
+  }
+ }
+}

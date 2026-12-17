@@ -1,0 +1,12 @@
+{
+ "batch": "msgbatch_01S6dRRY6UHZH9bRCDjd1V1L",
+ "tagged": 1500,
+ "failed_requests": [],
+ "usage": {
+  "in": 109138,
+  "out": 112318,
+  "cache_read": 53220,
+  "cache_write": 0
+ },
+ "cost_usd_est": 1.35
+}

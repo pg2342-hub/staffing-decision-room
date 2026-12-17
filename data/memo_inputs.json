@@ -1,0 +1,107 @@
+{
+ "consumer-electronics": {
+  "setting": {
+   "moveK": 18,
+   "containment": 0.6,
+   "aht": 6,
+   "aiMode": "offhours"
+  },
+  "facts": {
+   "team": "Consumer electronics",
+   "days_of_data": 42,
+   "contacts_per_day": 1361,
+   "agent_hours_moved_per_day": 18,
+   "agent_hours_per_day": 139,
+   "ai_close_rate_assumed": "60%",
+   "ai_alone_share_of_contacts": "30%",
+   "ai_closed_per_day": 40,
+   "ai_hours": "only when no one is on shift",
+   "median_today": "81 minutes",
+   "median_new": "26 minutes",
+   "within_hour_today": "37%",
+   "within_hour_new": "79%",
+   "overnight_wait_today": "5.9 hours",
+   "overnight_wait_new": "60 minutes",
+   "daytime_wait_today": "90 minutes",
+   "daytime_wait_new": "33 minutes",
+   "model_typical_miss": "5%",
+   "real_overnight_daily_swing": "52 minutes",
+   "real_daytime_daily_swing": "64 minutes",
+   "days_to_see_overnight_gain": 1,
+   "days_to_rule_out_15_minute_daytime_slowdown": 284,
+   "step_two_ai_all_day_median": "8 minutes",
+   "step_two_ai_all_day_daytime_wait": "11 minutes",
+   "step_two_ai_closed_per_day": 247
+  }
+ },
+ "online-retail": {
+  "setting": {
+   "moveK": 0,
+   "containment": 0.6,
+   "aht": 6,
+   "aiMode": "always"
+  },
+  "facts": {
+   "team": "Online retail",
+   "days_of_data": 84,
+   "contacts_per_day": 860,
+   "agent_hours_moved_per_day": 0,
+   "agent_hours_per_day": 105,
+   "ai_close_rate_assumed": "60%",
+   "ai_alone_share_of_contacts": "21%",
+   "ai_closed_per_day": 110,
+   "ai_hours": "all day",
+   "median_today": "9 minutes",
+   "median_new": "7 minutes",
+   "within_hour_today": "99%",
+   "within_hour_new": "97%",
+   "overnight_wait_today": "10 minutes",
+   "overnight_wait_new": "8 minutes",
+   "daytime_wait_today": "12 minutes",
+   "daytime_wait_new": "7 minutes",
+   "model_typical_miss": "27%",
+   "real_overnight_daily_swing": "22 minutes",
+   "real_daytime_daily_swing": "25 minutes",
+   "days_to_see_overnight_gain": 1975,
+   "days_to_rule_out_15_minute_daytime_slowdown": 43,
+   "step_two_ai_all_day_median": "7 minutes",
+   "step_two_ai_all_day_daytime_wait": "7 minutes",
+   "step_two_ai_closed_per_day": 110
+  }
+ },
+ "cable-internet": {
+  "setting": {
+   "moveK": 3,
+   "containment": 0.6,
+   "aht": 6,
+   "aiMode": "always"
+  },
+  "facts": {
+   "team": "Cable and internet",
+   "days_of_data": 42,
+   "contacts_per_day": 357,
+   "agent_hours_moved_per_day": 3,
+   "agent_hours_per_day": 38,
+   "ai_close_rate_assumed": "60%",
+   "ai_alone_share_of_contacts": "18%",
+   "ai_closed_per_day": 38,
+   "ai_hours": "all day",
+   "median_today": "41 minutes",
+   "median_new": "26 minutes",
+   "within_hour_today": "59%",
+   "within_hour_new": "73%",
+   "overnight_wait_today": "111 minutes",
+   "overnight_wait_new": "37 minutes",
+   "daytime_wait_today": "49 minutes",
+   "daytime_wait_new": "50 minutes",
+   "model_typical_miss": "27%",
+   "real_overnight_daily_swing": "3.2 hours",
+   "real_daytime_daily_swing": "40 minutes",
+   "days_to_see_overnight_gain": 106,
+   "days_to_rule_out_15_minute_daytime_slowdown": 109,
+   "step_two_ai_all_day_median": "26 minutes",
+   "step_two_ai_all_day_daytime_wait": "50 minutes",
+   "step_two_ai_closed_per_day": 38
+  }
+ }
+}

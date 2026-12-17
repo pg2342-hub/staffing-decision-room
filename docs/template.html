@@ -1,0 +1,252 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Staffing decision room</title>
+<meta name="description" content="Test a staffing change on a support team's real hourly volume before rolling it out. On the overnight-gap team, moving agent-hours into the night cut the predicted median first response with no new headcount.">
+<style>
+.head{padding:8px 0 0}
+.head h1{margin:40px 0 14px}
+.head .lead{max-width:40em}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:56px;align-items:start;margin-top:8px}
+.side{position:sticky;top:24px;margin-top:64px;display:grid;gap:22px;font-size:14px;color:var(--ink-2)}
+.side h3{margin:0 0 6px;font:500 13px/1.3 var(--sans);color:var(--ink)}
+.side p{margin:0}
+.side nav a{display:block;padding:5px 0;color:var(--ink-2);text-decoration:none;border-bottom:1px solid var(--rule-soft)}
+.side nav a:hover{color:var(--ink)}
+.side pre{font-size:12px;margin:6px 0 0;white-space:pre-wrap}
+.seg{display:flex;width:fit-content;max-width:100%;flex-wrap:wrap;gap:2px;padding:3px;border:1px solid var(--rule);border-radius:999px;margin:0;background:#f7f7f5}
+.seg button{min-height:34px;padding:0 14px;border:0;border-radius:999px;background:transparent;color:var(--ink-2);font:500 14px/1 var(--sans);cursor:pointer}
+.seg button[aria-checked=true]{background:var(--ink);color:var(--paper)}
+.n{font-family:var(--mono);font-size:13px;font-variant-numeric:tabular-nums}
+.point{font-size:17px;max-width:40em}
+.note{color:var(--ink-2);font-size:15px;max-width:44em}
+
+/* page-specific */
+.ws{margin:32px 0 0;border:1px solid var(--rule);border-radius:16px;background:#f7f7f5;display:grid;grid-template-columns:330px minmax(0,1fr);overflow:hidden}
+.ctl{padding:22px 24px;border-right:1px solid var(--rule);display:grid;gap:22px;align-content:start;background:var(--paper)}
+.ctl h2{all:unset;display:block;font:300 22px/1.2 var(--serif)}
+.ctl label,.ctl .lbl{display:block;font:500 14px/1.35 var(--sans);margin-bottom:8px}
+.ctl .sub{display:block;font-weight:400;color:var(--ink-2);font-size:13px;margin-top:3px}
+.ctl input[type=range]{width:100%;accent-color:var(--green)}
+.val{font:400 13px/1.3 var(--mono);color:var(--ink);margin-top:4px}
+.types{display:grid;gap:6px;margin-top:6px}
+.types label{display:flex;align-items:center;gap:8px;font:400 13px/1.3 var(--sans);margin:0}
+.types .pct{margin-left:auto;font:400 12px/1 var(--mono);color:var(--ink-2)}
+.reset{all:unset;cursor:pointer;font:500 13px/1 var(--sans);color:var(--green);text-decoration:underline;text-underline-offset:3px}
+.out{padding:22px 24px;display:grid;gap:18px;align-content:start;min-width:0}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.tile{border:1px solid var(--rule);border-radius:12px;background:var(--paper);padding:12px 14px}
+.tile .k{font:400 12px/1.3 var(--sans);color:var(--ink-2)}
+.tile .v{font:300 30px/1.1 var(--serif);font-variant-numeric:tabular-nums;margin-top:6px}
+.tile .was{font:400 12px/1.3 var(--mono);color:var(--ink-2);margin-top:4px}
+.tile .v.up{color:var(--green)}
+.chart{border:1px solid var(--rule);border-radius:12px;background:var(--paper);padding:12px 14px}
+.chart h3{margin:0 0 2px;font:500 14px/1.3 var(--sans)}
+.chart .cap{font-size:13px;color:var(--ink-2);margin:0 0 6px}
+.chart svg{display:block;width:100%;height:auto}
+.chart text{font:400 11px var(--mono);fill:var(--ink-2)}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:var(--ink-2);margin-top:6px}
+.key i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:6px}
+.memo{margin-top:22px;border:1px solid var(--rule);border-radius:16px;background:#f7f7f5;overflow:hidden}
+.memo .mh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 20px;padding:18px 24px;border-bottom:1px solid var(--rule)}
+.memo .mh h2{all:unset;font:300 22px/1.2 var(--serif)}
+.memo .mh p{margin:0;font-size:14px;color:var(--ink-2)}
+.memo .mb{padding:18px 24px;display:grid;grid-template-columns:1fr 1fr;gap:18px 28px}
+.memo h3{margin:0 0 4px;font:500 14px/1.3 var(--sans)}
+.memo p,.memo li{font-size:15px}
+.memo .full{grid-column:1/-1}
+.badge{display:inline-flex;align-items:center;min-height:26px;padding:0 10px;border-radius:999px;font:500 12px/1 var(--mono);letter-spacing:.05em;border:1px solid var(--ink)}
+.badge.go{background:var(--green-wash);color:var(--green);border-color:transparent}
+table.t{width:100%;border-collapse:collapse;font-size:14px}
+table.t th{text-align:left;font:500 12px/1.3 var(--sans);color:var(--ink-2);border-bottom:1px solid var(--rule);padding:8px 8px 8px 0}
+table.t td{border-bottom:1px solid var(--rule-soft);padding:8px 8px 8px 0;vertical-align:top}
+table.t td.r,table.t th.r{text-align:right}
+.bar{display:flex;height:10px;border-radius:3px;overflow:hidden;min-width:120px;background:var(--rule-soft)}
+.bar span{display:block;height:100%}
+.bar .f{background:var(--green)}.bar .a{background:var(--green-wash)}.bar .h{background:var(--ink)}
+.scroll{overflow-x:auto}
+@media (max-width:1000px){
+ .layout{grid-template-columns:minmax(0,1fr);gap:0}
+ .side{position:static;margin-top:48px}
+ .ws{grid-template-columns:minmax(0,1fr)}
+ .ctl{border-right:0;border-bottom:1px solid var(--rule)}
+ .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .memo .mb{grid-template-columns:1fr}
+}
+@media (max-width:640px){.out,.ctl{padding:18px}.tile .v{font-size:26px}}
+</style></head><body><main>
+
+<div class="head">
+<h1>Staffing decision room</h1>
+<p class="lead">Try a staffing change on a real support team's week before anyone rolls it out. Move agent-hours between shifts, let an AI agent close the request types it can, and see what happens to waits hour by hour. Then read what to test at one site first.</p>
+</div>
+
+<section class="ws" aria-label="Staffing what-if">
+  <div class="ctl">
+    <div><h2>Levers</h2></div>
+    <div>
+      <span class="lbl" id="team-l">Support team</span>
+      <div class="seg" role="radiogroup" aria-labelledby="team-l" id="teams"></div>
+      <div class="val" id="team-facts"></div>
+    </div>
+    <div>
+      <label for="move">Move agent-hours into the night<span class="sub">From 10 AM to 6 PM into 11 PM to 7 AM, Eastern. Same total hours, no new headcount.</span></label>
+      <input type="range" id="move" min="0" max="40" step="1" value="0">
+      <div class="val" id="move-v"></div>
+    </div>
+    <div>
+      <span class="lbl">AI agent closes these request types<span class="sub">Share of first contacts, tagged by Claude. Only requests an agent with ordinary support tools could finish alone.</span></span>
+      <div class="types" id="types"></div>
+    </div>
+    <div>
+      <label for="contain">Of those, the AI agent actually closes<span class="sub">The rest go to a person, as today.</span></label>
+      <input type="range" id="contain" min="0" max="100" step="5" value="60">
+      <div class="val" id="contain-v"></div>
+    </div>
+    <div>
+      <span class="lbl" id="mode-l">AI agent answers</span>
+      <div class="seg" role="radiogroup" aria-labelledby="mode-l" id="mode">
+        <button type="button" role="radio" aria-checked="true" data-v="offhours">When no one is on shift</button>
+        <button type="button" role="radio" aria-checked="false" data-v="always">All day</button>
+      </div>
+    </div>
+    <div>
+      <label for="aht">Agent minutes per contact<span class="sub">An assumption. It changes agent counts, not the hours the team covered.</span></label>
+      <input type="range" id="aht" min="3" max="12" step="0.5" value="6">
+      <div class="val" id="aht-v"></div>
+    </div>
+    <div><button class="reset" id="rec" type="button">Load the recommended setting</button> &nbsp; <button class="reset" id="clear" type="button">Back to today</button></div>
+  </div>
+  <div class="out" aria-live="polite">
+    <div class="tiles">
+      <div class="tile"><div class="k">Median first response</div><div class="v" id="t-med"></div><div class="was" id="w-med"></div></div>
+      <div class="tile"><div class="k">Answered within an hour</div><div class="v" id="t-60"></div><div class="was" id="w-60"></div></div>
+      <div class="tile"><div class="k">Overnight wait, average</div><div class="v" id="t-night"></div><div class="was" id="w-night"></div></div>
+      <div class="tile"><div class="k">Agent-hours a day</div><div class="v" id="t-hours"></div><div class="was" id="w-hours"></div></div>
+    </div>
+    <div class="chart">
+      <h3>An average day, by hour of arrival (Eastern)</h3>
+      <p class="cap">Top: contacts arriving and agents on shift. Bottom: predicted first-response time for a contact arriving that hour, on a log scale, with the real median from the data.</p>
+      <svg id="viz" viewBox="0 0 720 360" role="img" aria-label="Contacts, agents on shift and predicted waits by hour"></svg>
+      <div class="key"><span><i style="background:var(--rule)"></i>Contacts per hour</span><span><i style="background:var(--ink-2)"></i>Agents on shift, today</span><span><i style="background:var(--green)"></i>Agents on shift, this setting</span><span><i style="background:var(--ink);height:2px"></i>Wait, today (model)</span><span><i style="background:var(--green);height:3px"></i>Wait, this setting</span><span><i style="background:var(--ink);width:7px;height:7px;border-radius:50%"></i>Real median wait</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="memo" aria-labelledby="memo-h">
+  <div class="mh"><h2 id="memo-h">What to test at one site first</h2><p id="memo-state"></p></div>
+  <div class="mb" id="memo"></div>
+</section>
+
+<div class="layout">
+<div class="content">
+  <h2 id="fit">Does the model match what really happened?</h2>
+  <p class="point">The model gets only two things from the data: how many contacts arrived each hour, and how many the team actually cleared each hour. It is not fitted to the waits. The waits it predicts are then checked against the real median first-response time for each hour.</p>
+  <div class="scroll"><table class="t" id="fit-t"><thead><tr><th>Team</th><th class="r">Days</th><th class="r">Contacts a day</th><th class="r">Typical miss, by hour</th><th>Read it as</th></tr></thead><tbody></tbody></table></div>
+
+  <h2 id="mix">What an AI agent could take</h2>
+  <p class="point">Claude read 500 randomly drawn first contacts per team and sorted each by request type and by how much an AI agent could do with it: finish it alone, prepare it for a person, or leave it to a person. It sorted every message twice, independently; the agreement between the two passes is shown.</p>
+  <div class="scroll"><table class="t" id="mix-t"><thead><tr><th>Team</th><th>Agent alone / prepares / person</th><th class="r">Agent alone</th><th class="r">Same answer both passes</th></tr></thead><tbody></tbody></table></div>
+  <p class="note" id="mix-note"></p>
+
+  <h2 id="how">How it works</h2>
+  <p class="point">Each team's average week is replayed in five-minute steps. Contacts join one queue. Agents on shift clear it at the rate the team really cleared work that hour. Work left over carries into the next hour, so a night with nobody on shift builds a backlog the morning has to drain. A contact's wait is the time for the queue ahead of it to clear, plus the usual random wait when the hour has spare capacity, plus its own handle time. An AI-closed contact is answered in about a minute.</p>
+  <p class="note">The memo for each team was drafted by Claude from the numbers for the recommended setting, and code checked that every number in it appears in those results. The test length comes from how much the real daily waits swing from day to day.</p>
+</div>
+
+<aside class="side" aria-label="About this build">
+  <nav aria-label="On this page"><a href="#memo-h">One-site test</a><a href="#fit">Model check</a><a href="#mix">What AI could take</a><a href="#how">How it works</a></nav>
+  <div><h3>Data</h3><p>Real public data: the Customer Support on Twitter corpus (about 2.8 million tweets between consumers and brand support teams, mostly 2017). Brand names are withheld; each team is shown by its industry. Only first contacts the brand answered are counted, so real demand was higher. Handle time and the AI agent's close rate are assumptions you can change.</p></div>
+  <div><h3>Run it yourself</h3><p>Python 3.11+ and Node. Model tests need no API key.</p><pre>python3 -m pytest tests
+python3 scripts/build_demo.py</pre></div>
+  <div><a class="pill" href="https://github.com/pg2342-hub/staffing-decision-room">Code on GitHub</a></div>
+</aside>
+</div>
+</main>
+<script>/*MODEL*/</script>
+<script>/*SCENARIO*/</script>
+<script>
+const DATA=/*DATA*/;
+const MEMOS=/*MEMOS*/;
+const $=id=>document.getElementById(id);
+const TYPE_NAMES={order_or_delivery_status:"Order or delivery status",refund_return_or_cancel:"Refund, return or cancel",account_access:"Account access",billing_or_payment:"Billing or payment",service_outage_or_bug:"Outage or bug",how_to_or_product_question:"How-to or product question",complaint_without_a_request:"Complaint, no request",other_or_unclear:"Other or unclear"};
+let team=DATA.teams[0];
+const SKIP=['complaint_without_a_request','other_or_unclear'];
+const fmtMin=m=>!isFinite(m)?"never":m>=120?(m/60).toFixed(1)+" h":Math.round(m)+" min";
+const pct=x=>Math.round(x*100)+"%";
+
+function aiShare(){
+  if(!team.mix) return 0;
+  let s=0; document.querySelectorAll('#types input').forEach(c=>{ if(c.checked) s+=team.mix.full_by_type[c.value]||0; });
+  return s*(+$('contain').value)/100;
+}
+function opts(){ return {aht:+$('aht').value, moveK:+$('move').value, aiShare:aiShare(), aiMode:document.querySelector('#mode [aria-checked=true]').dataset.v}; }
+
+function buildTeams(){
+  $('teams').innerHTML=DATA.teams.map((t,i)=>`<button type="button" role="radio" aria-checked="${i===0}" data-i="${i}">${t.label}</button>`).join('');
+  $('teams').querySelectorAll('button').forEach(b=>b.onclick=()=>{ $('teams').querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked',String(x===b))); team=DATA.teams[+b.dataset.i]; setTeam(); });
+}
+function setTeam(){
+  $('team-facts').textContent=`${team.contacts_per_day} contacts a day over ${team.days} days, ${team.start} to ${team.end}`;
+  const types=team.mix?Object.entries(team.mix.full_by_type).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]):[];
+  $('types').innerHTML=types.length?types.map(([k,v])=>`<label><input type="checkbox" value="${k}" ${SKIP.includes(k)?'':'checked'}> ${TYPE_NAMES[k]||k}<span class="pct">${pct(v)}</span></label>`).join(''):'<span class="val">Tags not loaded</span>';
+  $('types').querySelectorAll('input').forEach(c=>c.onchange=update);
+  loadRec();
+}
+function loadRec(){ const m=MEMOS[team.id]; if(m){ $('move').value=m.setting.moveK; $('contain').value=Math.round(m.setting.containment*100); $('aht').value=m.setting.aht; setMode(m.setting.aiMode);} update(); }
+function clearAll(){ $('move').value=0; $('contain').value=0; $('aht').value=DATA.aht_default; setMode('offhours'); update(); }
+function setMode(v){ document.querySelectorAll('#mode button').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.v===v))); }
+document.querySelectorAll('#mode button').forEach(b=>b.onclick=()=>{ setMode(b.dataset.v); update(); });
+['move','contain','aht'].forEach(id=>$(id).oninput=update);
+$('rec').onclick=loadRec; $('clear').onclick=clearAll;
+
+function update(){
+  const o=opts(), base=SCN.run(team,{aht:o.aht}), r=SCN.run(team,o);
+  $('move-v').textContent=`${o.moveK} agent-hours a day`;
+  $('contain-v').textContent=`${$('contain').value}%, about ${Math.round(r.aiClosedPerDay)} contacts a day`;
+  $('aht-v').textContent=`${o.aht} minutes`;
+  $('t-med').textContent=fmtMin(r.median); $('w-med').textContent='today '+fmtMin(base.median);
+  $('t-60').textContent=pct(r.within60); $('w-60').textContent='today '+pct(base.within60);
+  $('t-night').textContent=fmtMin(r.night); $('w-night').textContent='today '+fmtMin(base.night);
+  $('t-hours').textContent=Math.round(r.agentHours); $('w-hours').textContent='today '+Math.round(base.agentHours);
+  [['t-med',r.median<base.median-0.5],['t-60',r.within60>base.within60+0.005],['t-night',r.night<base.night-0.5]].forEach(([id,good])=>$(id).classList.toggle('up',good));
+  draw(base,r); memo(o);
+}
+
+function draw(base,r){
+  const W=720,L=44,R=10,top=10,h1=120,gap=34,h2=170,x=i=>L+(W-L-R)*(i+0.5)/24,bw=(W-L-R)/24*0.7;
+  const avgC=Array.from({length:24},(_,h)=>team.week.reduce((a,d)=>a+d[h],0)/7);
+  const maxC=Math.max(...avgC,...base.agentsByHour,...r.agentsByHour)*1.1;
+  const y1=v=>top+h1-v/maxC*h1;
+  const lo=1,hi=1000,y2=v=>top+h1+gap+h2-(Math.log10(Math.min(Math.max(v,lo),hi))-Math.log10(lo))/(Math.log10(hi)-Math.log10(lo))*h2;
+  let s='';
+  [0,6,12,18,23].forEach(h=>{s+=`<text x="${x(h)}" y="${top+h1+14}" text-anchor="middle">${h===0?'12a':h<12?h+'a':h===12?'12p':(h-12)+'p'}</text>`;});
+  s+=`<text x="4" y="${top+10}">count</text>`;
+  avgC.forEach((c,h)=>{s+=`<rect x="${x(h)-bw/2}" y="${y1(c)}" width="${bw}" height="${top+h1-y1(c)}" fill="rgb(27 26 23 / .12)"/>`;});
+  const step=(arr,y)=>arr.map((v,h)=>`${h?'L':'M'}${L+(W-L-R)*h/24} ${y(v)} L${L+(W-L-R)*(h+1)/24} ${y(v)}`).join(' ');
+  s+=`<path d="${step(base.agentsByHour,y1)}" fill="none" stroke="var(--ink-2)" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+  s+=`<path d="${step(r.agentsByHour,y1)}" fill="none" stroke="var(--green)" stroke-width="2"/>`;
+  [1,10,100,1000].forEach(v=>{s+=`<line x1="${L}" x2="${W-R}" y1="${y2(v)}" y2="${y2(v)}" stroke="var(--rule-soft)"/><text x="${L-6}" y="${y2(v)+4}" text-anchor="end">${v>=60?(v/60).toFixed(v>=600?0:1)+'h':v+'m'}</text>`;});
+  const line=(arr,c,w,dash)=>`<path d="${arr.map((v,h)=>`${h?'L':'M'}${x(h)} ${y2(v)}`).join(' ')}" fill="none" stroke="${c}" stroke-width="${w}" ${dash?'stroke-dasharray="4 3"':''}/>`;
+  s+=line(base.byHour,'var(--ink)',1.5,true)+line(r.byHour,'var(--green)',2.5,false);
+  team.actual_by_hour.forEach((v,h)=>{ if(v!=null) s+=`<circle cx="${x(h)}" cy="${y2(v)}" r="3" fill="var(--ink)"><title>Real median ${Math.round(v)} min</title></circle>`; });
+  s+=`<text x="4" y="${top+h1+gap+10}">wait</text>`;
+  $('viz').innerHTML=s;
+}
+
+function same(o,m){ return m && o.moveK===m.setting.moveK && Math.abs(+$('contain').value-Math.round(m.setting.containment*100))<1 && o.aht===m.setting.aht && o.aiMode===m.setting.aiMode && [...document.querySelectorAll('#types input')].every(c=>c.checked===!SKIP.includes(c.value)); }
+function memo(o){
+  const m=MEMOS[team.id];
+  if(!m){ $('memo').innerHTML='<p class="full">No memo for this team yet.</p>'; return; }
+  $('memo-state').innerHTML=same(o,m)?'Drafted by Claude for the recommended setting; every number checked against the model':'You changed the levers; this memo is for the recommended setting. <button class="reset" type="button" onclick="loadRec()">Load it</button>';
+  const sec=(t,b,full)=>`<div class="${full?'full':''}"><h3>${t}</h3>${b}</div>`;
+  const list=a=>'<ul>'+a.map(x=>`<li>${x}</li>`).join('')+'</ul>';
+  $('memo').innerHTML=sec('The decision',`<p>${m.memo.decision}</p>`,true)+sec('What changes',`<p>${m.memo.what_changes}</p>`)+sec('The one-site test',`<p>${m.memo.test}</p>`)+sec('Stop the test if',list(m.memo.stop_rules))+sec('What would prove this wrong',list(m.memo.prove_wrong))+sec('What to ask the VP of Support for',`<p>${m.memo.ask}</p>`,true);
+}
+
+function tables(){
+  $('fit-t').querySelector('tbody').innerHTML=DATA.teams.map(t=>`<tr><td>${t.label}</td><td class="r n">${t.days}</td><td class="r n">${t.contacts_per_day}</td><td class="r n">${Math.round(t.fit_median_abs_pct_error*100)}%</td><td>${t.fit_median_abs_pct_error<0.1?'Close match: the overnight backlog drives the waits, and the model reproduces it':'Right shape, rougher fit: waits are short, so small timing effects the model leaves out matter more'}</td></tr>`).join('');
+  $('mix-t').querySelector('tbody').innerHTML=DATA.teams.filter(t=>t.mix).map(t=>{const s=t.mix.scope;return `<tr><td>${t.label}</td><td><div class="bar" title="Agent alone ${pct(s.full)}, prepares ${pct(s.assist)}, person ${pct(s.human)}"><span class="f" style="width:${s.full*100}%"></span><span class="a" style="width:${s.assist*100}%"></span><span class="h" style="width:${s.human*100}%"></span></div></td><td class="r n">${pct(s.full)}</td><td class="r n">${pct(t.mix.agreement)}</td></tr>`}).join('');
+  const any=DATA.teams.find(t=>t.mix);
+  if(any) $('mix-note').textContent=`Green: an AI agent could finish it alone. Light green: it could gather details and prepare the answer, but a person acts. Black: a person from the start. The levers use only the first group, and only for the messages both passes agreed on.`;
+}
+buildTeams(); tables(); setTeam();
+</script></body></html>
