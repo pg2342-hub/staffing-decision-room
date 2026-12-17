@@ -1,0 +1,372 @@
+<!doctype html><html lang="en"><head>
+<!-- demo-chrome --><meta name="theme-color" content="#ffffff"><link rel="icon" href="https://pranavgudise.dev/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="https://pranavgudise.dev/kit/demo.css"><!-- /demo-chrome -->
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Staffing decision room</title>
+<meta name="description" content="Test a staffing change on a support team's real hourly volume before rolling it out. On the overnight-gap team, moving agent-hours into the night cut the predicted median first response with no new headcount.">
+<style>
+.head{padding:8px 0 0}
+.head h1{margin:40px 0 14px}
+.head .lead{max-width:40em}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:56px;align-items:start;margin-top:8px}
+.side{position:sticky;top:24px;margin-top:64px;display:grid;gap:22px;font-size:14px;color:var(--ink-2)}
+.side h3{margin:0 0 6px;font:500 13px/1.3 var(--sans);color:var(--ink)}
+.side p{margin:0}
+.side nav a{display:block;padding:5px 0;color:var(--ink-2);text-decoration:none;border-bottom:1px solid var(--rule-soft)}
+.side nav a:hover{color:var(--ink)}
+.side pre{font-size:12px;margin:6px 0 0;white-space:pre-wrap}
+.seg{display:flex;width:fit-content;max-width:100%;flex-wrap:wrap;gap:2px;padding:3px;border:1px solid var(--rule);border-radius:999px;margin:0;background:#f7f7f5}
+.seg button{min-height:34px;padding:0 14px;border:0;border-radius:999px;background:transparent;color:var(--ink-2);font:500 14px/1 var(--sans);cursor:pointer}
+.seg button[aria-checked=true]{background:var(--ink);color:var(--paper)}
+.n{font-family:var(--mono);font-size:13px;font-variant-numeric:tabular-nums}
+.point{font-size:17px;max-width:40em}
+.note{color:var(--ink-2);font-size:15px;max-width:44em}
+
+/* page-specific */
+.ws{margin:32px 0 0;border:1px solid var(--rule);border-radius:16px;background:#f7f7f5;display:grid;grid-template-columns:330px minmax(0,1fr);overflow:hidden}
+.ctl{padding:22px 24px;border-right:1px solid var(--rule);display:grid;gap:22px;align-content:start;background:var(--paper)}
+.ctl h2{all:unset;display:block;font:300 22px/1.2 var(--serif)}
+.ctl label,.ctl .lbl{display:block;font:500 14px/1.35 var(--sans);margin-bottom:8px}
+.ctl .sub{display:block;font-weight:400;color:var(--ink-2);font-size:13px;margin-top:3px}
+.ctl input[type=range]{width:100%;accent-color:var(--green)}
+.val{font:400 13px/1.3 var(--mono);color:var(--ink);margin-top:4px}
+.types{display:grid;gap:6px;margin-top:6px}
+.types label{display:flex;align-items:center;gap:8px;font:400 13px/1.3 var(--sans);margin:0}
+.types .pct{margin-left:auto;font:400 12px/1 var(--mono);color:var(--ink-2)}
+.reset{all:unset;cursor:pointer;font:500 13px/1 var(--sans);color:var(--green);text-decoration:underline;text-underline-offset:3px}
+.out{padding:22px 24px;display:grid;gap:18px;align-content:start;min-width:0}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.tile{border:1px solid var(--rule);border-radius:12px;background:var(--paper);padding:12px 14px}
+.tile .k{font:400 12px/1.3 var(--sans);color:var(--ink-2)}
+.tile .v{font:300 30px/1.1 var(--serif);font-variant-numeric:tabular-nums;margin-top:6px}
+.tile .was{font:400 12px/1.3 var(--mono);color:var(--ink-2);margin-top:4px}
+.tile .v.up{color:var(--green)}
+.chart{border:1px solid var(--rule);border-radius:12px;background:var(--paper);padding:12px 14px}
+.chart h3{margin:0 0 2px;font:500 14px/1.3 var(--sans)}
+.chart .cap{font-size:13px;color:var(--ink-2);margin:0 0 6px}
+.chart svg{display:block;width:100%;height:auto}
+.chart text{font:400 11px var(--mono);fill:var(--ink-2)}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:var(--ink-2);margin-top:6px}
+.key i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:6px}
+.memo{margin-top:22px;border:1px solid var(--rule);border-radius:16px;background:#f7f7f5;overflow:hidden}
+.memo .mh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 20px;padding:18px 24px;border-bottom:1px solid var(--rule)}
+.memo .mh h2{all:unset;font:300 22px/1.2 var(--serif)}
+.memo .mh p{margin:0;font-size:14px;color:var(--ink-2)}
+.memo .mb{padding:18px 24px;display:grid;grid-template-columns:1fr 1fr;gap:18px 28px}
+.memo h3{margin:0 0 4px;font:500 14px/1.3 var(--sans)}
+.memo p,.memo li{font-size:15px}
+.memo .full{grid-column:1/-1}
+.badge{display:inline-flex;align-items:center;min-height:26px;padding:0 10px;border-radius:999px;font:500 12px/1 var(--mono);letter-spacing:.05em;border:1px solid var(--ink)}
+.badge.go{background:var(--green-wash);color:var(--green);border-color:transparent}
+table.t{width:100%;border-collapse:collapse;font-size:14px}
+table.t th{text-align:left;font:500 12px/1.3 var(--sans);color:var(--ink-2);border-bottom:1px solid var(--rule);padding:8px 8px 8px 0}
+table.t td{border-bottom:1px solid var(--rule-soft);padding:8px 8px 8px 0;vertical-align:top}
+table.t td.r,table.t th.r{text-align:right}
+.bar{display:flex;height:10px;border-radius:3px;overflow:hidden;min-width:120px;background:var(--rule-soft)}
+.bar span{display:block;height:100%}
+.bar .f{background:var(--green)}.bar .a{background:var(--green-wash)}.bar .h{background:var(--ink)}
+.scroll{overflow-x:auto}
+@media (max-width:1000px){
+ .layout{grid-template-columns:minmax(0,1fr);gap:0}
+ .side{position:static;margin-top:48px}
+ .ws{grid-template-columns:minmax(0,1fr)}
+ .ctl{border-right:0;border-bottom:1px solid var(--rule)}
+ .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .memo .mb{grid-template-columns:1fr}
+}
+@media (max-width:640px){.out,.ctl{padding:18px}.tile .v{font-size:26px}}
+</style></head><body>
+<!-- demo-chrome --><header class="demo-top"><a class="demo-brand" href="https://pranavgudise.dev/"><svg class="demo-mark" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.25"/><g class="n"><path class="f" d="M15.5 8.5 L 13.4 13.4 L 8.5 15.5 L 10.6 10.6 Z"/></g><circle class="p" cx="12" cy="12" r=".7"/></svg><span>Pranav Gudise</span></a><a class="pill" href="https://github.com/pg2342-hub/staffing-decision-room">Code on GitHub</a></header><!-- /demo-chrome -->
+<main>
+
+<div class="head">
+<h1>Staffing decision room</h1>
+<p class="lead">Try a staffing change on a real support team's week before anyone rolls it out. Move agent-hours between shifts, let an AI agent close the request types it can, and see what happens to waits hour by hour. Then read what to test at one site first.</p>
+</div>
+
+<section class="ws" aria-label="Staffing what-if">
+  <div class="ctl">
+    <div><h2>Levers</h2></div>
+    <div>
+      <span class="lbl" id="team-l">Support team</span>
+      <div class="seg" role="radiogroup" aria-labelledby="team-l" id="teams"></div>
+      <div class="val" id="team-facts"></div>
+    </div>
+    <div>
+      <label for="move">Move agent-hours into the night<span class="sub">From 10 AM to 6 PM into 11 PM to 7 AM, Eastern. Same total hours, no new headcount.</span></label>
+      <input type="range" id="move" min="0" max="40" step="1" value="0">
+      <div class="val" id="move-v"></div>
+    </div>
+    <div>
+      <span class="lbl">AI agent closes these request types<span class="sub">Share of first contacts, tagged by Claude. Only requests an agent with ordinary support tools could finish alone.</span></span>
+      <div class="types" id="types"></div>
+    </div>
+    <div>
+      <label for="contain">Of those, the AI agent actually closes<span class="sub">The rest go to a person, as today.</span></label>
+      <input type="range" id="contain" min="0" max="100" step="5" value="60">
+      <div class="val" id="contain-v"></div>
+    </div>
+    <div>
+      <span class="lbl" id="mode-l">AI agent answers</span>
+      <div class="seg" role="radiogroup" aria-labelledby="mode-l" id="mode">
+        <button type="button" role="radio" aria-checked="true" data-v="offhours">When no one is on shift</button>
+        <button type="button" role="radio" aria-checked="false" data-v="always">All day</button>
+      </div>
+    </div>
+    <div>
+      <label for="aht">Agent minutes per contact<span class="sub">An assumption. It changes agent counts, not the hours the team covered.</span></label>
+      <input type="range" id="aht" min="3" max="12" step="0.5" value="6">
+      <div class="val" id="aht-v"></div>
+    </div>
+    <div><button class="reset" id="rec" type="button">Load the recommended setting</button> &nbsp; <button class="reset" id="clear" type="button">Back to today</button></div>
+  </div>
+  <div class="out" aria-live="polite">
+    <div class="tiles">
+      <div class="tile"><div class="k">Median first response</div><div class="v" id="t-med"></div><div class="was" id="w-med"></div></div>
+      <div class="tile"><div class="k">Answered within an hour</div><div class="v" id="t-60"></div><div class="was" id="w-60"></div></div>
+      <div class="tile"><div class="k">Overnight wait, average</div><div class="v" id="t-night"></div><div class="was" id="w-night"></div></div>
+      <div class="tile"><div class="k">Agent-hours a day</div><div class="v" id="t-hours"></div><div class="was" id="w-hours"></div></div>
+    </div>
+    <div class="chart">
+      <h3>An average day, by hour of arrival (Eastern)</h3>
+      <p class="cap">Top: contacts arriving and agents on shift. Bottom: predicted first-response time for a contact arriving that hour, on a log scale, with the real median from the data.</p>
+      <svg id="viz" viewBox="0 0 720 360" role="img" aria-label="Contacts, agents on shift and predicted waits by hour"></svg>
+      <div class="key"><span><i style="background:var(--rule)"></i>Contacts per hour</span><span><i style="background:var(--ink-2)"></i>Agents on shift, today</span><span><i style="background:var(--green)"></i>Agents on shift, this setting</span><span><i style="background:var(--ink);height:2px"></i>Wait, today (model)</span><span><i style="background:var(--green);height:3px"></i>Wait, this setting</span><span><i style="background:var(--ink);width:7px;height:7px;border-radius:50%"></i>Real median wait</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="memo" aria-labelledby="memo-h">
+  <div class="mh"><h2 id="memo-h">What to test at one site first</h2><p id="memo-state"></p></div>
+  <div class="mb" id="memo"></div>
+</section>
+
+<div class="layout">
+<div class="content">
+  <h2 id="fit">Does the model match what really happened?</h2>
+  <p class="point">The model gets only two things from the data: how many contacts arrived each hour, and how many the team actually cleared each hour. It is not fitted to the waits. The waits it predicts are then checked against the real median first-response time for each hour.</p>
+  <div class="scroll"><table class="t" id="fit-t"><thead><tr><th>Team</th><th class="r">Days</th><th class="r">Contacts a day</th><th class="r">Typical miss, by hour</th><th>Read it as</th></tr></thead><tbody></tbody></table></div>
+
+  <h2 id="mix">What an AI agent could take</h2>
+  <p class="point">Claude read 500 randomly drawn first contacts per team and sorted each by request type and by how much an AI agent could do with it: finish it alone, prepare it for a person, or leave it to a person. It sorted every message twice, independently; the agreement between the two passes is shown.</p>
+  <div class="scroll"><table class="t" id="mix-t"><thead><tr><th>Team</th><th>Agent alone / prepares / person</th><th class="r">Agent alone</th><th class="r">Same answer both passes</th></tr></thead><tbody></tbody></table></div>
+  <p class="note" id="mix-note"></p>
+
+  <h2 id="how">How it works</h2>
+  <p class="point">Each team's average week is replayed in five-minute steps. Contacts join one queue. Agents on shift clear it at the rate the team really cleared work that hour. Work left over carries into the next hour, so a night with nobody on shift builds a backlog the morning has to drain. A contact's wait is the time for the queue ahead of it to clear, plus the usual random wait when the hour has spare capacity, plus its own handle time. An AI-closed contact is answered in about a minute.</p>
+  <p class="note">The memo for each team was drafted by Claude from the numbers for the recommended setting, and code checked that every number in it appears in those results. The test length comes from how much the real daily waits swing from day to day.</p>
+</div>
+
+<aside class="side" aria-label="About this build">
+  <nav aria-label="On this page"><a href="#memo-h">One-site test</a><a href="#fit">Model check</a><a href="#mix">What AI could take</a><a href="#how">How it works</a></nav>
+  <div><h3>Data</h3><p>Real public data: the Customer Support on Twitter corpus (about 2.8 million tweets between consumers and brand support teams, mostly 2017). Brand names are withheld; each team is shown by its industry. Only first contacts the brand answered are counted, so real demand was higher. Handle time and the AI agent's close rate are assumptions you can change.</p></div>
+  <div><h3>Run it yourself</h3><p>Python 3.11+ and Node. Model tests need no API key.</p><pre>python3 -m pytest tests
+python3 scripts/build_demo.py</pre></div>
+  <div><a class="pill" href="https://github.com/pg2342-hub/staffing-decision-room">Code on GitHub</a></div>
+</aside>
+</div>
+</main>
+<script>// Same model as scripts/model.py and scripts/erlang.py, for the page. Kept in step by tests/test_parity.py.
+(function (root) {
+  const STEP = 5;
+  function erlangC(agents, load) {
+    if (load <= 0) return 0;
+    if (agents <= load) return 1;
+    let b = 1;
+    for (let k = 1; k <= agents; k++) b = load * b / (k + load * b);
+    return agents * b / (agents - load * (1 - b));
+  }
+  function intervalMetrics(lam, aht, agents, target) {
+    const load = lam * aht / 60;
+    if (lam <= 0) return { sl: 1, asa: 0 };
+    if (agents <= load) return { sl: 0, asa: Infinity };
+    const pw = erlangC(agents, load);
+    return { sl: 1 - pw * Math.exp(-(agents - load) * target / aht), asa: pw * aht / (agents - load) };
+  }
+  // weekContacts, schedule: 7x24 arrays. Returns 7x24 predicted first-response minutes for a contact arriving mid-hour.
+  function weekWaits(weekContacts, schedule, aht) {
+    const n = 7 * 24 * 60 / STEP;
+    const A = [0], D = [0];
+    for (let p = 0; p < 2; p++) {
+      for (let i = 0; i < n; i++) {
+        const d = Math.floor(i * STEP / 1440), h = Math.floor((i * STEP % 1440) / 60);
+        const a = A[A.length - 1] + weekContacts[d][h] * STEP / 60;
+        D.push(Math.min(a, D[D.length - 1] + schedule[d][h] * STEP / aht));
+        A.push(a);
+      }
+    }
+    const out = [];
+    let j = n;
+    for (let d = 0; d < 7; d++) {
+      const row = [];
+      for (let h = 0; h < 24; h++) {
+        const mid = n + (d * 1440 + h * 60) / STEP + 30 / STEP;
+        const target = A[mid];
+        let k = Math.max(j, mid);
+        while (k < D.length - 1 && D[k] < target - 1e-9) k++;
+        j = mid;
+        let backlog = (k - mid) * STEP;
+        if (k === D.length - 1 && D[k] < target - 1e-9) backlog += 10080;
+        const m = intervalMetrics(weekContacts[d][h], aht, Math.max(Math.round(schedule[d][h]), 0), 15);
+        const rand = (schedule[d][h] > 0 && isFinite(m.asa) && backlog === 0) ? m.asa : 0;
+        row.push(backlog + rand + aht);
+      }
+      out.push(row);
+    }
+    return out;
+  }
+  const api = { erlangC, intervalMetrics, weekWaits };
+  if (typeof module !== 'undefined') module.exports = api; else root.SDR = api;
+})(this);
+</script>
+<script>// Turns a team's real profile plus the levers into predicted outcomes. Used by the page and by scripts/memo_numbers.js.
+(function (root) {
+  const M = (typeof module !== 'undefined') ? require('./model.js') : root.SDR;
+  const NIGHT = [23, 0, 1, 2, 3, 4, 5, 6];
+  const DAY_FROM = 10, DAY_TO = 18; // hours agent-time can be moved out of
+
+  function schedule(team, aht, moveK) {
+    // team.cap: 7x24 contacts per hour the team actually cleared (replies per contact, calibrated utilization)
+    const base = team.cap.map(r => r.map(c => c * aht / 60));
+    if (!moveK) return base;
+    return base.map(row => {
+      const out = row.slice();
+      const pool = row.slice(DAY_FROM, DAY_TO).reduce((a, b) => a + b, 0);
+      const take = Math.min(moveK, pool * 0.5);
+      for (let h = DAY_FROM; h < DAY_TO; h++) out[h] -= take * row[h] / pool;
+      NIGHT.forEach(h => { out[h] += take / NIGHT.length; });
+      return out;
+    });
+  }
+
+  function run(team, opts) {
+    const aht = opts.aht, ai = opts.aiShare || 0, mode = opts.aiMode || 'always';
+    const sched = schedule(team, aht, opts.moveK || 0);
+    const lam = team.week.map((row, d) => row.map((c, h) => {
+      const on = mode === 'always' || team.cap[d][h] < 0.5;
+      return c * (1 - (on ? ai : 0));
+    }));
+    const w = M.weekWaits(lam, sched, aht);
+    // contact-weighted outcomes; AI-closed contacts get an answer in about a minute
+    const cohorts = [];
+    let tot = 0, within = 0, sum = 0, nightN = 0, nightS = 0, dayN = 0, dayS = 0;
+    const byHour = Array(24).fill(0), byHourN = Array(24).fill(0);
+    for (let d = 0; d < 7; d++) for (let h = 0; h < 24; h++) {
+      const all = team.week[d][h], hum = lam[d][h], bot = all - hum;
+      cohorts.push([w[d][h], hum], [1, bot]);
+      tot += all; sum += w[d][h] * hum + bot;
+      within += (w[d][h] <= 60 ? hum : 0) + bot;
+      const avg = all ? (w[d][h] * hum + bot) / all : 0;
+      byHour[h] += avg * all; byHourN[h] += all;
+      if (NIGHT.includes(h)) { nightN += all; nightS += avg * all; }
+      if (h >= 9 && h < 17) { dayN += all; dayS += avg * all; }
+    }
+    cohorts.sort((a, b) => a[0] - b[0]);
+    let acc = 0, median = 0;
+    for (const [v, n] of cohorts) { acc += n; if (acc >= tot / 2) { median = v; break; } }
+    const agentHours = sched.reduce((a, r) => a + r.reduce((x, y) => x + y, 0), 0) / 7;
+    return {
+      mean: sum / tot, median, within60: within / tot,
+      night: nightS / nightN, day: dayS / dayN,
+      byHour: byHour.map((s, h) => s / byHourN[h]),
+      agentsByHour: Array.from({ length: 24 }, (_, h) => sched.reduce((a, r) => a + r[h], 0) / 7),
+      agentHours, aiClosedPerDay: (tot - lam.flat().reduce((a, b) => a + b, 0)) / 7
+    };
+  }
+
+  function daysToDetect(effect, sd) {
+    if (effect <= 0) return Infinity;
+    return Math.ceil(2 * Math.pow((1.96 + 0.8416) * sd / effect, 2));
+  }
+
+  const api = { schedule, run, daysToDetect, NIGHT };
+  if (typeof module !== 'undefined') module.exports = api; else root.SCN = api;
+})(this);
+</script>
+<script>
+const DATA={"aht_default":6.0,"teams":[{"id":"consumer-electronics","label":"Consumer electronics","days":42,"start":"2017-10-04","end":"2017-11-14","contacts_per_day":1361,"replies_per_contact":1.41,"utilization_fit":0.98,"fit_median_abs_pct_error":0.051,"week":[[47.17,36.5,37.83,24.5,23.83,28.67,32.17,35.83,53.83,67.0,65.17,77.67,90.33,85.83,89.83,88.0,86.67,83.0,75.0,77.83,73.5,80.33,72.5,68.17],[48.33,41.5,31.33,30.67,31.67,25.67,32.33,45.5,55.67,69.67,77.5,90.67,85.67,80.0,89.17,83.5,85.67,85.0,80.17,68.5,62.83,68.17,71.67,62.0],[48.5,41.33,33.5,23.67,23.83,24.0,29.5,42.17,55.17,58.5,73.33,73.67,78.83,75.83,85.5,84.5,76.67,77.67,67.17,67.33,71.0,49.67,59.5,50.5],[39.17,26.83,28.5,23.83,27.17,29.33,28.83,35.17,48.83,56.33,68.17,72.0,76.67,71.67,70.83,75.67,63.67,64.0,53.0,51.67,57.83,49.83,64.5,57.0],[42.83,34.17,32.5,47.83,35.5,29.17,30.5,33.83,51.33,66.33,68.83,70.33,78.67,76.17,87.67,68.5,76.0,70.83,62.83,50.5,60.83,48.17,57.0,55.83],[41.5,35.67,34.17,30.0,28.0,27.67,26.83,34.5,42.17,55.17,71.5,71.17,81.0,67.33,73.83,69.67,63.0,63.33,57.17,54.0,55.0,54.17,55.33,49.5],[44.17,52.33,24.5,25.83,22.17,28.17,28.67,30.33,47.67,57.5,60.0,68.33,80.5,75.33,83.5,79.5,69.5,71.0,70.5,68.0,63.83,64.67,64.83,55.67]],"cap":[[19.29,0.0,0.0,0.0,0.0,0.0,0.0,0.0,84.503,128.748,127.424,138.39,83.057,75.947,96.684,121.515,113.436,89.69,118.983,89.451,83.903,67.506,53.647,32.064],[17.96,0.0,0.0,0.0,0.0,0.0,0.0,0.0,105.964,154.302,127.54,137.066,78.478,108.011,112.597,111.627,106.564,98.369,96.684,72.815,65.698,66.667,59.311,42.552],[16.397,0.0,0.0,0.0,0.0,0.0,0.0,0.0,95.114,130.433,114.159,135.858,81.733,100.778,111.512,75.346,95.353,88.482,95.237,73.9,77.032,58.949,51.116,38.82],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,67.267,102.47,116.69,117.898,77.878,93.791,80.887,70.399,71.245,63.889,85.111,66.783,66.667,63.528,55.094,43.521],[12.896,0.0,0.0,0.0,0.0,0.0,0.0,0.0,57.141,92.583,112.474,109.703,66.305,71.607,71.007,71.122,101.986,86.312,88.12,77.393,60.034,63.166,56.418,67.629],[34.719,15.79,0.362,0.0,0.0,0.0,0.0,0.0,50.147,80.287,101.024,106.448,62.804,75.223,95.715,110.304,95.353,89.567,79.202,64.859,60.757,48.823,59.795,69.314],[29.778,0.0,0.0,0.0,0.0,0.0,0.0,0.0,53.163,79.925,97.046,118.622,79.325,102.224,118.021,106.087,92.706,83.18,95.961,82.579,83.18,66.906,56.056,43.76]],"actual_by_hour":[522.7,483.1,428.9,390.0,336.8,280.8,238.1,195.4,162.6,135.0,107.1,98.3,85.8,60.4,55.5,60.5,54.0,48.7,43.2,41.0,37.3,42.4,58.7,543.0],"model_by_hour":[494.8,466.4,425.2,386.1,338.4,293.9,247.7,202.4,164.7,137.1,116.9,103.4,97.9,88.0,73.7,63.8,54.8,46.3,38.5,41.3,35.3,33.0,35.4,191.8],"night_daily_mean":425.8,"night_daily_sd":52.4,"day_daily_mean":81.6,"day_daily_sd":63.8,"mix":{"n":500,"agreement":0.76,"scope_agreement":0.796,"type_agreement":0.938,"scope":{"full":0.308,"assist":0.192,"human":0.296,"disagree":0.204},"types":{"service_outage_or_bug":0.636,"how_to_or_product_question":0.128,"complaint_without_a_request":0.124,"other_or_unclear":0.058,"billing_or_payment":0.018,"account_access":0.012,"order_or_delivery_status":0.012,"refund_return_or_cancel":0.012},"full_by_type":{"service_outage_or_bug":0.19,"how_to_or_product_question":0.102,"account_access":0.004,"order_or_delivery_status":0.004,"other_or_unclear":0.004,"complaint_without_a_request":0.002,"billing_or_payment":0.002}}},{"id":"online-retail","label":"Online retail","days":84,"start":"2017-09-08","end":"2017-11-30","contacts_per_day":860,"replies_per_contact":2.22,"utilization_fit":0.82,"fit_median_abs_pct_error":0.267,"week":[[27.75,26.83,29.5,29.58,35.58,39.33,39.25,41.25,40.25,40.5,46.17,46.83,45.0,45.42,45.0,46.25,38.25,34.5,34.75,31.5,34.5,30.5,28.83,32.67],[32.58,30.67,30.42,34.17,39.33,42.42,43.83,41.42,42.0,47.83,50.08,49.17,54.58,56.58,44.92,42.67,36.42,35.5,30.0,29.17,33.92,33.58,32.08,32.0],[30.5,33.0,36.67,35.92,41.58,45.67,52.83,50.58,55.17,50.25,54.33,51.92,49.92,55.08,49.75,45.92,40.5,37.42,35.25,33.08,38.33,34.17,30.67,35.5],[32.17,35.0,37.08,35.58,40.25,41.0,37.92,49.75,46.17,46.92,54.17,48.92,56.08,48.58,52.5,47.42,39.17,36.33,30.67,29.0,36.58,34.25,30.25,35.17],[22.42,31.67,36.08,36.0,39.17,40.42,41.0,47.0,42.25,47.42,47.0,45.92,47.17,51.0,39.08,42.75,36.42,29.83,23.58,20.5,21.92,21.92,17.42,23.58],[24.25,27.25,29.5,29.25,31.17,35.0,29.83,34.5,36.0,36.75,33.25,36.33,37.0,30.58,31.08,28.42,24.58,21.5,18.17,17.92,18.0,17.67,17.58,20.33],[20.5,31.08,28.25,25.83,28.17,32.08,32.33,29.75,30.17,31.17,34.25,34.5,36.25,31.75,28.92,27.0,24.92,21.92,21.0,23.17,21.42,21.92,22.0,23.25]],"cap":[[28.535,35.279,37.894,41.886,41.335,49.137,52.302,55.193,54.136,50.513,51.614,56.569,55.374,52.671,53.034,52.533,43.95,35.417,31.75,32.251,36.474,33.033,31.613,34.778],[37.069,40.603,42.943,49.594,51.157,59.091,58.221,57.626,61.662,53.816,60.973,57.577,67.029,69.413,54.411,55.193,45.877,38.126,31.794,31.519,32.438,34.365,31.657,35.279],[36.656,44.138,45.101,48.311,52.946,63.495,64.783,72.397,71.296,56.982,60.379,62.581,67.442,67.442,61.618,53.816,50.469,42.624,39.871,35.329,38.17,35.279,31.657,41.335],[33.584,48.586,49.456,49.687,51.295,56.475,61.111,65.972,65.791,56.387,63.908,58.953,67.029,62.443,60.836,55.925,47.028,43.4,33.352,31.701,37.3,33.996,32.482,39.227],[31.2,40.741,46.153,48.173,50.744,57.488,59.002,60.054,61.568,55.33,57.257,55.011,53.172,59.046,48.404,44.138,42.899,32.758,32.664,23.993,24.268,22.573,19.038,26.107],[29.592,36.518,39.271,35.604,37.619,44.639,50.651,46.753,49.318,44.457,41.748,38.357,42.348,39.089,41.748,37.393,29.961,26.52,20.877,20.001,19.225,21.103,18.35,26.013],[23.905,36.568,38.082,36.38,34.547,35.235,40.097,40.647,40.234,42.161,38.814,41.979,42.761,38.401,37.531,34.916,30.787,24.318,21.747,23.398,21.152,24.956,22.066,26.245]],"actual_by_hour":[14.0,14.4,14.4,12.9,12.6,12.1,11.4,11.6,10.6,11.4,10.8,10.4,10.6,9.3,9.8,8.3,7.5,7.5,8.7,7.6,8.6,9.4,12.2,13.9],"model_by_hour":[12.2,9.2,8.4,7.9,13.3,8.8,8.6,7.4,7.8,14.0,12.8,10.7,13.0,10.0,11.4,12.5,16.0,62.9,12.0,29.9,13.9,11.0,18.4,11.7],"night_daily_mean":22.0,"night_daily_sd":22.2,"day_daily_mean":20.8,"day_daily_sd":24.6,"mix":{"n":500,"agreement":0.798,"scope_agreement":0.862,"type_agreement":0.924,"scope":{"full":0.31,"assist":0.214,"human":0.338,"disagree":0.138},"types":{"complaint_without_a_request":0.246,"order_or_delivery_status":0.228,"other_or_unclear":0.152,"how_to_or_product_question":0.11,"refund_return_or_cancel":0.102,"billing_or_payment":0.068,"service_outage_or_bug":0.066,"account_access":0.028},"full_by_type":{"how_to_or_product_question":0.1,"order_or_delivery_status":0.074,"other_or_unclear":0.07,"complaint_without_a_request":0.026,"service_outage_or_bug":0.016,"refund_return_or_cancel":0.012,"billing_or_payment":0.01,"account_access":0.002}}},{"id":"cable-internet","label":"Cable and internet","days":42,"start":"2017-10-04","end":"2017-11-14","contacts_per_day":357,"replies_per_contact":1.55,"utilization_fit":0.93,"fit_median_abs_pct_error":0.265,"week":[[9.83,9.17,5.33,3.83,3.33,3.0,3.83,4.0,7.67,9.17,12.0,14.67,12.0,42.17,23.83,22.33,19.17,25.5,25.67,30.83,31.83,28.33,25.83,20.17],[15.17,13.67,8.0,5.0,5.0,3.33,3.83,6.33,9.83,13.83,19.17,20.0,18.17,23.33,23.83,18.17,19.67,22.5,25.83,30.67,32.33,27.83,26.83,24.33],[12.17,18.33,11.33,8.17,8.0,4.5,4.17,5.5,8.33,9.0,12.83,14.83,15.5,19.5,14.67,17.67,20.33,19.33,16.67,22.67,32.33,29.17,23.5,22.67],[16.0,14.33,6.83,3.67,2.83,2.0,2.0,4.83,6.33,10.0,13.17,12.83,14.17,13.5,18.5,15.0,18.83,16.67,19.83,25.0,27.83,26.67,21.0,18.17],[12.67,13.17,7.5,5.17,4.17,3.67,3.0,3.83,4.33,9.5,13.67,16.67,16.83,16.67,16.17,17.33,14.83,16.83,15.33,24.67,22.5,21.83,20.17,13.83],[11.5,5.0,4.83,2.33,1.33,1.83,2.5,4.0,7.0,10.5,13.83,15.5,22.33,19.5,17.5,18.5,22.17,19.17,17.17,20.17,25.67,22.67,23.0,16.5],[10.67,7.67,4.5,2.83,2.5,2.5,1.67,3.17,7.5,8.17,12.0,16.33,20.33,31.0,25.17,22.17,18.17,21.33,18.67,23.5,30.17,24.0,18.83,14.83]],"cap":[[10.761,9.949,8.678,9.72,3.124,3.589,3.124,1.507,1.507,3.7,9.372,20.251,25.111,24.181,27.652,33.671,39.573,29.853,26.729,28.812,24.07,22.681,15.621,30.894],[32.748,9.143,10.532,10.761,9.49,4.395,2.43,1.27,1.159,5.089,7.408,15.968,33.324,29.853,28.93,25.222,33.324,25.222,23.258,32.512,20.71,15.85,9.838,19.21],[38.996,17.356,13.767,16.662,10.99,5.325,1.389,0.923,1.041,3.7,7.519,11.92,40.732,29.735,29.971,27.888,24.528,19.668,15.739,19.092,16.891,14.114,9.254,12.844],[18.745,11.573,10.879,23.834,12.726,7.984,1.159,0.923,0.347,6.13,7.519,22.445,26.035,29.853,31.242,23.258,21.175,17.009,24.528,19.557,12.031,10.761,6.248,12.726],[31.242,18.745,11.802,22.334,14.927,6.595,2.083,1.159,0.694,3.242,3.7,14.114,24.181,31.936,29.971,17.704,22.334,14.808,14.697,20.946,10.879,10.067,7.984,10.761],[23.605,21.522,11.684,11.573,5.672,3.7,2.201,0.923,0.694,1.507,4.395,13.073,26.729,38.76,29.388,25.222,24.07,19.557,20.363,21.293,22.91,13.42,18.627,17.009],[18.051,11.455,7.29,8.796,4.742,3.353,1.389,1.965,1.041,3.006,2.895,21.057,20.015,40.732,35.06,23.834,24.646,23.028,20.481,24.764,28.117,22.563,15.621,26.611]],"actual_by_hour":[76.7,101.9,59.4,25.8,20.1,22.6,238.9,239.6,217.7,167.7,132.3,93.0,58.0,36.3,19.1,14.9,10.2,7.6,7.5,10.3,43.8,142.9,106.7,121.1],"model_by_hour":[143.2,108.5,115.9,89.0,72.2,85.7,85.8,141.4,148.6,133.9,106.0,78.5,53.5,31.3,20.9,16.6,17.7,31.5,67.7,12.5,39.5,97.7,107.7,110.6],"night_daily_mean":171.8,"night_daily_sd":192.5,"day_daily_mean":69.8,"day_daily_sd":39.5,"mix":{"n":500,"agreement":0.834,"scope_agreement":0.88,"type_agreement":0.946,"scope":{"full":0.184,"assist":0.184,"human":0.512,"disagree":0.12},"types":{"service_outage_or_bug":0.424,"complaint_without_a_request":0.26,"other_or_unclear":0.104,"how_to_or_product_question":0.094,"billing_or_payment":0.086,"refund_return_or_cancel":0.016,"order_or_delivery_status":0.01,"account_access":0.006},"full_by_type":{"service_outage_or_bug":0.102,"how_to_or_product_question":0.064,"billing_or_payment":0.008,"complaint_without_a_request":0.004,"other_or_unclear":0.004,"order_or_delivery_status":0.002}}}]};
+const MEMOS={"consumer-electronics": {"setting": {"moveK": 18, "containment": 0.6, "aht": 6, "aiMode": "offhours"}, "facts": {"team": "Consumer electronics", "days_of_data": 42, "contacts_per_day": 1361, "agent_hours_moved_per_day": 18, "agent_hours_per_day": 139, "ai_close_rate_assumed": "60%", "share_of_contacts_ai_could_handle_alone": "30%", "ai_closed_per_day": 40, "ai_hours": "only when no one is on shift", "median_today": "81 minutes", "median_new": "26 minutes", "within_hour_today": "37%", "within_hour_new": "79%", "overnight_wait_today": "5.9 hours", "overnight_wait_new": "60 minutes", "daytime_wait_today": "90 minutes", "daytime_wait_new": "33 minutes", "model_typical_miss": "5%", "real_overnight_daily_swing": "52 minutes", "real_daytime_daily_swing": "64 minutes", "days_to_see_overnight_gain": 1, "days_to_rule_out_15_minute_daytime_slowdown": 284, "practical_test_length": "2 weeks", "step_two_ai_all_day_median": "8 minutes", "step_two_ai_all_day_daytime_wait": "11 minutes", "step_two_ai_closed_per_day": 247}, "memo": {"decision": "Move 18 of the team's 139 daily agent hours into the hours where contacts now wait longest, and turn on the AI agent only when no one is on shift. The model expects the median wait to fall from 81 minutes to 26 minutes and the share answered within an hour to rise from 37% to 79%. The model's typical miss is 5%, and this test exists to check it against real waits.", "what_changes": "During staffed hours, agents work as they do now, but 18 agent hours per day shift from busier staffed hours into the hours where contacts sit longest today. The total stays at 139 agent hours per day, so no one works more and no one is added. When no one is on shift, the AI agent answers contacts. The model assumes it closes 60% of the contacts it could handle alone, which are 30% of contacts, for about 40 closed per day. Everything it cannot close waits for the next agent shift as it does today. The model expects the overnight wait to drop from 5.9 hours to 60 minutes and the daytime wait to drop from 90 minutes to 33 minutes.", "test": "Run the change at one site for 2 weeks with the same total agent hours. Each day, measure the overnight wait, the daytime wait, the median wait, the share answered within an hour, and how many contacts the AI agent closed with no person. Compare each to the model. The main overnight gain should show within 1 day, because the expected drop is far larger than the real overnight daily swing of 52 minutes. The daytime side is harder. Real daytime waits swing by 64 minutes from day to day, and ruling out a 15 minute daytime slowdown would take 284 days. The test cannot prove that part statistically. The stop rules guard it instead.", "stop_rules": ["Stop if the daytime wait runs above today's 90 minutes for several days in a row.", "Stop if the overnight wait shows no clear drop below today's 5.9 hours after the first few days.", "Stop if customers or agents report wrong or harmful answers from the AI agent.", "Stop if the AI agent closes far fewer than 40 contacts per day and the backlog it leaves makes morning waits worse."], "prove_wrong": ["The overnight wait stays far above the predicted 60 minutes across the 2 weeks.", "The AI agent closes well under 40 contacts per day, which would mean the 60% close rate was too hopeful.", "Measured waits miss the model's predictions by much more than the typical miss of 5%."], "ask": "Approve moving 18 agent hours per day at one site for 2 weeks and turning on the AI agent only when no one is on shift. If this first step holds, the second step is running the AI agent all day, which the model expects to bring the median wait to 8 minutes and the daytime wait to 11 minutes, with 247 contacts closed by the AI agent per day."}, "checked": true, "attempts": 1}, "online-retail": {"setting": {"moveK": 0, "containment": 0.6, "aht": 6, "aiMode": "always"}, "facts": {"team": "Online retail", "days_of_data": 84, "contacts_per_day": 860, "agent_hours_moved_per_day": 0, "agent_hours_per_day": 105, "ai_close_rate_assumed": "60%", "share_of_contacts_ai_could_handle_alone": "21%", "ai_closed_per_day": 110, "ai_hours": "all day", "median_today": "9 minutes", "median_new": "7 minutes", "within_hour_today": "99%", "within_hour_new": "97%", "overnight_wait_today": "10 minutes", "overnight_wait_new": "8 minutes", "daytime_wait_today": "12 minutes", "daytime_wait_new": "7 minutes", "model_typical_miss": "27%", "real_overnight_daily_swing": "22 minutes", "real_daytime_daily_swing": "25 minutes", "days_to_see_overnight_gain": 1975, "days_to_rule_out_15_minute_daytime_slowdown": 43, "practical_test_length": "4 weeks", "step_two_ai_all_day_median": "7 minutes", "step_two_ai_all_day_daytime_wait": "7 minutes", "step_two_ai_closed_per_day": 110}, "memo": {"decision": "Turn on the AI agent at all hours for Online retail and keep agent staffing exactly as it is today. The model expects the daytime wait to drop from 12 minutes to 7 minutes and the median wait to drop from 9 minutes to 7 minutes. The cost is a small slip in contacts answered within an hour, from 99% to 97%, and these are model numbers that still need a real test.", "what_changes": "The AI agent answers every contact first, day and night. The model assumes it closes 60% of the contacts it tries, which works out to about 110 closed per day out of 860 contacts. That is the 21% of all contacts it could resolve with no person involved. Every other contact goes straight to a person with the AI agent's notes attached. Agents keep the same shifts in every hour. No agent hours move, and the total stays at 105 agent hours per day. Agents simply see fewer simple contacts and spend their time on the harder ones.", "test": "Run it at one site for 4 weeks. Each day, measure the daytime wait, the overnight wait, the median wait, the share answered within an hour, how many contacts the AI agent closed with no person, and customer ratings for contacts the AI agent touched. The test exists to check the model, which misses real waits by 27% on a typical day. Real waits also swing a lot from day to day, by 22 minutes overnight and 25 minutes in the daytime. Because of that, the overnight gain from 10 minutes to 8 minutes would take 1975 days to prove, so this test cannot prove it statistically. Ruling out a 15 minute daytime slowdown would take 43 days, longer than the 4 weeks of the test, so the test cannot prove that statistically either. The stop rules guard both instead. What the test can show clearly is whether the AI agent really closes about 110 contacts per day and whether the daytime wait moves toward 7 minutes.", "stop_rules": ["Stop if the daytime wait runs worse than today's 12 minutes for a full week.", "Stop if the share answered within an hour falls below 97% for a full week.", "Stop if the AI agent closes far fewer than 110 contacts per day in the first week with no sign of improving.", "Stop if customers who deal with the AI agent rate their experience clearly worse than customers do today."], "prove_wrong": ["The daytime wait stays near 12 minutes instead of moving toward 7 minutes.", "The AI agent closes far fewer than 110 contacts per day, or closes far less than 60% of what it tries.", "Real waits differ from the model by much more than its typical miss of 27% on most days."], "ask": "Approve turning on the AI agent at all hours at one site for 4 weeks, with agent shifts held at 105 hours per day and no other staffing changes. Also ask for a daily report of wait times, contacts answered within an hour, AI closed contacts, and customer ratings so the stop rules can be checked each day."}, "checked": true, "attempts": 1}, "cable-internet": {"setting": {"moveK": 3, "containment": 0.6, "aht": 6, "aiMode": "always"}, "facts": {"team": "Cable and internet", "days_of_data": 42, "contacts_per_day": 357, "agent_hours_moved_per_day": 3, "agent_hours_per_day": 38, "ai_close_rate_assumed": "60%", "share_of_contacts_ai_could_handle_alone": "18%", "ai_closed_per_day": 38, "ai_hours": "all day", "median_today": "41 minutes", "median_new": "26 minutes", "within_hour_today": "59%", "within_hour_new": "73%", "overnight_wait_today": "111 minutes", "overnight_wait_new": "37 minutes", "daytime_wait_today": "49 minutes", "daytime_wait_new": "50 minutes", "model_typical_miss": "27%", "real_overnight_daily_swing": "3.2 hours", "real_daytime_daily_swing": "40 minutes", "days_to_see_overnight_gain": 106, "days_to_rule_out_15_minute_daytime_slowdown": 109, "practical_test_length": "4 weeks", "step_two_ai_all_day_median": "26 minutes", "step_two_ai_all_day_daytime_wait": "50 minutes", "step_two_ai_closed_per_day": 38}, "memo": {"decision": "Move 3 agent hours per day from daytime to overnight and run the AI agent all day for the Cable and internet team. The model says the median wait drops from 41 minutes to 26 minutes, and overnight waits fall from 111 minutes to 37 minutes. Daytime waits should barely change, going from 49 minutes to 50 minutes.", "what_changes": "Agents shift 3 of their hours each day out of the busy daytime and into the overnight hours, where customers wait longest today. The total agent hours stay the same at 38 per day. The AI agent answers contacts at every hour of the day and night. It tries to resolve simple contacts on its own and hands the rest to a person. The model assumes it closes 60% of the contacts it tries, which works out to about 38 contacts per day. Overall, 18% of contacts are ones the AI agent could resolve with no person involved. Agents spend less time on those simple cases and more on the harder ones.", "test": "Run the change at one site for 4 weeks. Each day, track the median wait, the share answered within the hour, the overnight wait, the daytime wait, and how many contacts the AI agent closes with no person. The model misses real waits by a typical 27%, and this test exists to check how close it really is. Real overnight waits swing by 3.2 hours from day to day, and daytime waits swing by 40 minutes. Because of that noise, proving the overnight gain would take about 106 days, and ruling out a daytime slowdown would take about 109 days. That is far longer than the test. So the test cannot prove either part statistically. Stop rules guard the daytime side instead, and we look for a clear and steady direction overnight.", "stop_rules": ["Stop if daytime waits stay clearly above 50 minutes for several days in a row.", "Stop if the AI agent closes far fewer than 38 contacts per day week after week.", "Stop if customers reopen or complain about AI answers more than they do today.", "Stop if overnight waits show no move down from 111 minutes by the end of the second week."], "prove_wrong": ["Overnight waits stay much closer to 111 minutes than to 37 minutes, further off than the typical 27% miss.", "The share answered within the hour stays near 59% instead of moving toward 73%.", "Daytime waits rise well past 50 minutes even with the AI agent running all day."], "ask": "Approve moving 3 agent hours per day from daytime to overnight at one site for 4 weeks, with the AI agent turned on all day. Also approve a daily report on waits and AI closures so we can stop early if a stop rule is hit."}, "checked": true, "attempts": 1}};
+const $=id=>document.getElementById(id);
+const TYPE_NAMES={order_or_delivery_status:"Order or delivery status",refund_return_or_cancel:"Refund, return or cancel",account_access:"Account access",billing_or_payment:"Billing or payment",service_outage_or_bug:"Outage or bug",how_to_or_product_question:"How-to or product question",complaint_without_a_request:"Complaint, no request",other_or_unclear:"Other or unclear"};
+let team=DATA.teams[0];
+const SKIP=['complaint_without_a_request','other_or_unclear'];
+const fmtMin=m=>!isFinite(m)?"never":m>=120?(m/60).toFixed(1)+" h":Math.round(m)+" min";
+const pct=x=>Math.round(x*100)+"%";
+
+function aiShare(){
+  if(!team.mix) return 0;
+  let s=0; document.querySelectorAll('#types input').forEach(c=>{ if(c.checked) s+=team.mix.full_by_type[c.value]||0; });
+  return s*(+$('contain').value)/100;
+}
+function opts(){ return {aht:+$('aht').value, moveK:+$('move').value, aiShare:aiShare(), aiMode:document.querySelector('#mode [aria-checked=true]').dataset.v}; }
+
+function buildTeams(){
+  $('teams').innerHTML=DATA.teams.map((t,i)=>`<button type="button" role="radio" aria-checked="${i===0}" data-i="${i}">${t.label}</button>`).join('');
+  $('teams').querySelectorAll('button').forEach(b=>b.onclick=()=>{ $('teams').querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked',String(x===b))); team=DATA.teams[+b.dataset.i]; setTeam(); });
+}
+function setTeam(){
+  $('team-facts').textContent=`${team.contacts_per_day} contacts a day over ${team.days} days, ${team.start} to ${team.end}`;
+  const types=team.mix?Object.entries(team.mix.full_by_type).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]):[];
+  $('types').innerHTML=types.length?types.map(([k,v])=>`<label><input type="checkbox" value="${k}" ${SKIP.includes(k)?'':'checked'}> ${TYPE_NAMES[k]||k}<span class="pct">${pct(v)}</span></label>`).join(''):'<span class="val">Tags not loaded</span>';
+  $('types').querySelectorAll('input').forEach(c=>c.onchange=update);
+  loadRec();
+}
+function loadRec(){ const m=MEMOS[team.id]; if(m){ $('move').value=m.setting.moveK; $('contain').value=Math.round(m.setting.containment*100); $('aht').value=m.setting.aht; setMode(m.setting.aiMode);} update(); }
+function clearAll(){ $('move').value=0; $('contain').value=0; $('aht').value=DATA.aht_default; setMode('offhours'); update(); }
+function setMode(v){ document.querySelectorAll('#mode button').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.v===v))); }
+document.querySelectorAll('#mode button').forEach(b=>b.onclick=()=>{ setMode(b.dataset.v); update(); });
+['move','contain','aht'].forEach(id=>$(id).oninput=update);
+$('rec').onclick=loadRec; $('clear').onclick=clearAll;
+
+function update(){
+  const o=opts(), base=SCN.run(team,{aht:o.aht}), r=SCN.run(team,o);
+  $('move-v').textContent=`${o.moveK} agent-hours a day`;
+  $('contain-v').textContent=`${$('contain').value}%, about ${Math.round(r.aiClosedPerDay)} contacts a day`;
+  $('aht-v').textContent=`${o.aht} minutes`;
+  $('t-med').textContent=fmtMin(r.median); $('w-med').textContent='today '+fmtMin(base.median);
+  $('t-60').textContent=pct(r.within60); $('w-60').textContent='today '+pct(base.within60);
+  $('t-night').textContent=fmtMin(r.night); $('w-night').textContent='today '+fmtMin(base.night);
+  $('t-hours').textContent=Math.round(r.agentHours); $('w-hours').textContent='today '+Math.round(base.agentHours);
+  [['t-med',r.median<base.median-0.5],['t-60',r.within60>base.within60+0.005],['t-night',r.night<base.night-0.5]].forEach(([id,good])=>$(id).classList.toggle('up',good));
+  draw(base,r); memo(o);
+}
+
+function draw(base,r){
+  const W=720,L=44,R=10,top=10,h1=120,gap=34,h2=170,x=i=>L+(W-L-R)*(i+0.5)/24,bw=(W-L-R)/24*0.7;
+  const avgC=Array.from({length:24},(_,h)=>team.week.reduce((a,d)=>a+d[h],0)/7);
+  const maxC=Math.max(...avgC,...base.agentsByHour,...r.agentsByHour)*1.1;
+  const y1=v=>top+h1-v/maxC*h1;
+  const lo=1,hi=1000,y2=v=>top+h1+gap+h2-(Math.log10(Math.min(Math.max(v,lo),hi))-Math.log10(lo))/(Math.log10(hi)-Math.log10(lo))*h2;
+  let s='';
+  [0,6,12,18,23].forEach(h=>{s+=`<text x="${x(h)}" y="${top+h1+14}" text-anchor="middle">${h===0?'12a':h<12?h+'a':h===12?'12p':(h-12)+'p'}</text>`;});
+  s+=`<text x="4" y="${top+10}">count</text>`;
+  avgC.forEach((c,h)=>{s+=`<rect x="${x(h)-bw/2}" y="${y1(c)}" width="${bw}" height="${top+h1-y1(c)}" fill="rgb(27 26 23 / .12)"/>`;});
+  const step=(arr,y)=>arr.map((v,h)=>`${h?'L':'M'}${L+(W-L-R)*h/24} ${y(v)} L${L+(W-L-R)*(h+1)/24} ${y(v)}`).join(' ');
+  s+=`<path d="${step(base.agentsByHour,y1)}" fill="none" stroke="var(--ink-2)" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+  s+=`<path d="${step(r.agentsByHour,y1)}" fill="none" stroke="var(--green)" stroke-width="2"/>`;
+  [1,10,60,600].forEach(v=>{s+=`<line x1="${L}" x2="${W-R}" y1="${y2(v)}" y2="${y2(v)}" stroke="var(--rule-soft)"/><text x="${L-6}" y="${y2(v)+4}" text-anchor="end">${v>=60?(v/60)+'h':v+'m'}</text>`;});
+  const line=(arr,c,w,dash)=>`<path d="${arr.map((v,h)=>`${h?'L':'M'}${x(h)} ${y2(v)}`).join(' ')}" fill="none" stroke="${c}" stroke-width="${w}" ${dash?'stroke-dasharray="4 3"':''}/>`;
+  s+=line(base.byHour,'var(--ink)',1.5,true)+line(r.byHour,'var(--green)',2.5,false);
+  team.actual_by_hour.forEach((v,h)=>{ if(v!=null) s+=`<circle cx="${x(h)}" cy="${y2(v)}" r="3" fill="var(--ink)"><title>Real median ${Math.round(v)} min</title></circle>`; });
+  s+=`<text x="4" y="${top+h1+gap-4}">wait</text>`;
+  $('viz').innerHTML=s;
+}
+
+function same(o,m){ return m && o.moveK===m.setting.moveK && Math.abs(+$('contain').value-Math.round(m.setting.containment*100))<1 && o.aht===m.setting.aht && o.aiMode===m.setting.aiMode && [...document.querySelectorAll('#types input')].every(c=>c.checked===!SKIP.includes(c.value)); }
+function memo(o){
+  const m=MEMOS[team.id];
+  if(!m){ $('memo').innerHTML='<p class="full">No memo for this team yet.</p>'; return; }
+  $('memo-state').innerHTML=same(o,m)?'Drafted by Claude for the recommended setting; every number checked against the model':'You changed the levers; this memo is for the recommended setting. <button class="reset" type="button" onclick="loadRec()">Load it</button>';
+  const sec=(t,b,full)=>`<div class="${full?'full':''}"><h3>${t}</h3>${b}</div>`;
+  const list=a=>'<ul>'+a.map(x=>`<li>${x}</li>`).join('')+'</ul>';
+  $('memo').innerHTML=sec('The decision',`<p>${m.memo.decision}</p>`,true)+sec('What changes',`<p>${m.memo.what_changes}</p>`)+sec('The one-site test',`<p>${m.memo.test}</p>`)+sec('Stop the test if',list(m.memo.stop_rules))+sec('What would prove this wrong',list(m.memo.prove_wrong))+sec('What to ask the VP of Support for',`<p>${m.memo.ask}</p>`,true);
+}
+
+function tables(){
+  $('fit-t').querySelector('tbody').innerHTML=DATA.teams.map(t=>`<tr><td>${t.label}</td><td class="r n">${t.days}</td><td class="r n">${t.contacts_per_day}</td><td class="r n">${Math.round(t.fit_median_abs_pct_error*100)}%</td><td>${t.fit_median_abs_pct_error<0.1?'Close match: the overnight backlog drives the waits, and the model reproduces it':'Right shape, rougher fit: waits are short, so small timing effects the model leaves out matter more'}</td></tr>`).join('');
+  $('mix-t').querySelector('tbody').innerHTML=DATA.teams.filter(t=>t.mix).map(t=>{const s=t.mix.scope;return `<tr><td>${t.label}</td><td><div class="bar" title="Agent alone ${pct(s.full)}, prepares ${pct(s.assist)}, person ${pct(s.human)}"><span class="f" style="width:${s.full*100}%"></span><span class="a" style="width:${s.assist*100}%"></span><span class="h" style="width:${s.human*100}%"></span></div></td><td class="r n">${pct(s.full)}</td><td class="r n">${pct(t.mix.agreement)}</td></tr>`}).join('');
+  const any=DATA.teams.find(t=>t.mix);
+  if(any) $('mix-note').textContent=`Green: an AI agent could finish it alone. Light green: it could gather details and prepare the answer, but a person acts. Black: a person from the start. The levers use only the first group, and only for the messages both passes agreed on.`;
+}
+buildTeams(); tables(); setTeam();
+</script><!-- demo-chrome --><footer class="demo-foot"><span>A working build by <a href="https://pranavgudise.dev/">Pranav Gudise</a>. Synthetic or public data only.</span><a href="https://github.com/pg2342-hub/staffing-decision-room">github.com/pg2342-hub/staffing-decision-room</a></footer><!-- /demo-chrome -->
+</body></html>
