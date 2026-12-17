@@ -224,11 +224,11 @@ function draw(base,r){
   const step=(arr,y)=>arr.map((v,h)=>`${h?'L':'M'}${L+(W-L-R)*h/24} ${y(v)} L${L+(W-L-R)*(h+1)/24} ${y(v)}`).join(' ');
   s+=`<path d="${step(base.agentsByHour,y1)}" fill="none" stroke="var(--ink-2)" stroke-width="1.5" stroke-dasharray="4 3"/>`;
   s+=`<path d="${step(r.agentsByHour,y1)}" fill="none" stroke="var(--green)" stroke-width="2"/>`;
-  [1,10,100,1000].forEach(v=>{s+=`<line x1="${L}" x2="${W-R}" y1="${y2(v)}" y2="${y2(v)}" stroke="var(--rule-soft)"/><text x="${L-6}" y="${y2(v)+4}" text-anchor="end">${v>=60?(v/60).toFixed(v>=600?0:1)+'h':v+'m'}</text>`;});
+  [1,10,60,600].forEach(v=>{s+=`<line x1="${L}" x2="${W-R}" y1="${y2(v)}" y2="${y2(v)}" stroke="var(--rule-soft)"/><text x="${L-6}" y="${y2(v)+4}" text-anchor="end">${v>=60?(v/60)+'h':v+'m'}</text>`;});
   const line=(arr,c,w,dash)=>`<path d="${arr.map((v,h)=>`${h?'L':'M'}${x(h)} ${y2(v)}`).join(' ')}" fill="none" stroke="${c}" stroke-width="${w}" ${dash?'stroke-dasharray="4 3"':''}/>`;
   s+=line(base.byHour,'var(--ink)',1.5,true)+line(r.byHour,'var(--green)',2.5,false);
   team.actual_by_hour.forEach((v,h)=>{ if(v!=null) s+=`<circle cx="${x(h)}" cy="${y2(v)}" r="3" fill="var(--ink)"><title>Real median ${Math.round(v)} min</title></circle>`; });
-  s+=`<text x="4" y="${top+h1+gap+10}">wait</text>`;
+  s+=`<text x="4" y="${top+h1+gap-4}">wait</text>`;
   $('viz').innerHTML=s;
 }
 
