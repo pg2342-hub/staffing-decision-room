@@ -1,0 +1,164 @@
+{
+ "consumer-electronics": {
+  "setting": {
+   "moveK": 18,
+   "containment": 0.6,
+   "aht": 6,
+   "aiMode": "offhours"
+  },
+  "facts": {
+   "team": "Consumer electronics",
+   "days_of_data": 42,
+   "contacts_per_day": 1361,
+   "agent_hours_moved_per_day": 18,
+   "agent_hours_per_day": 139,
+   "ai_close_rate_assumed": "60%",
+   "ai_alone_share_of_contacts": "30%",
+   "ai_closed_per_day": 40,
+   "ai_hours": "only when no one is on shift",
+   "median_today": "81 minutes",
+   "median_new": "26 minutes",
+   "within_hour_today": "37%",
+   "within_hour_new": "79%",
+   "overnight_wait_today": "5.9 hours",
+   "overnight_wait_new": "60 minutes",
+   "daytime_wait_today": "90 minutes",
+   "daytime_wait_new": "33 minutes",
+   "model_typical_miss": "5%",
+   "real_overnight_daily_swing": "52 minutes",
+   "real_daytime_daily_swing": "64 minutes",
+   "days_to_see_overnight_gain": 1,
+   "days_to_rule_out_15_minute_daytime_slowdown": 284,
+   "step_two_ai_all_day_median": "8 minutes",
+   "step_two_ai_all_day_daytime_wait": "11 minutes",
+   "step_two_ai_closed_per_day": 247
+  },
+  "memo": {
+   "decision": "Move 18 of the 139 daily agent hours to different times of day and let the AI agent answer contacts only when no one is on shift. The model says the median wait drops from 81 minutes to 26 minutes, and the share answered within an hour rises from 37% to 79%. Test it at one site first, because the model misses real waits by a typical 5% and we need to check it against real results.",
+   "what_changes": "Agents work the same total hours each day, 139, but 18 of those hours move to new times on the schedule. When agents are on shift they handle contacts as they do now. When no one is on shift, the AI agent answers contacts on its own. We assume it closes 60% of what it handles, about 40 contacts per day, and the rest wait for the next agent. The AI agent would be alone for about 30% of contacts. The model expects the overnight wait to fall from 5.9 hours to 60 minutes and the daytime wait to fall from 90 minutes to 33 minutes.",
+   "test": "Run the new schedule and the after hours AI agent at one site. The overnight gain should show within 1 day, so we will know quickly if the biggest change is real. Each day, track the overnight wait, the daytime wait, the median wait, the share answered within an hour, and how many contacts the AI agent closes. Real waits already swing by 52 minutes overnight and 64 minutes in the daytime from day to day, so single days will be noisy. Ruling out a 15 minute daytime slowdown would take 284 days, which is far too long. That is why the stop rules guard the daytime instead.",
+   "stop_rules": [
+    "Stop if the daytime wait goes above today's 90 minutes.",
+    "Stop if the overnight wait is not clearly better than today's 5.9 hours.",
+    "Stop if the share answered within an hour falls below today's 37%.",
+    "Stop if the AI agent gives wrong answers or customers complain about it."
+   ],
+   "prove_wrong": [
+    "The overnight wait stays far above 60 minutes, beyond the normal daily swing of 52 minutes.",
+    "The daytime wait does not move toward 33 minutes and stays near today's 90 minutes.",
+    "The AI agent closes well under 60% of what it handles, far short of about 40 contacts per day."
+   ],
+   "ask": "Approve moving 18 agent hours per day at one site, with no added hours, and turning on the AI agent only when no one is on shift. If the first step holds, the second step is running the AI agent all day, which the model says brings the median wait to 8 minutes and the daytime wait to 11 minutes, with 247 contacts closed per day."
+  },
+  "checked": true,
+  "attempts": 1
+ },
+ "online-retail": {
+  "setting": {
+   "moveK": 0,
+   "containment": 0.6,
+   "aht": 6,
+   "aiMode": "always"
+  },
+  "facts": {
+   "team": "Online retail",
+   "days_of_data": 84,
+   "contacts_per_day": 860,
+   "agent_hours_moved_per_day": 0,
+   "agent_hours_per_day": 105,
+   "ai_close_rate_assumed": "60%",
+   "ai_alone_share_of_contacts": "21%",
+   "ai_closed_per_day": 110,
+   "ai_hours": "all day",
+   "median_today": "9 minutes",
+   "median_new": "7 minutes",
+   "within_hour_today": "99%",
+   "within_hour_new": "97%",
+   "overnight_wait_today": "10 minutes",
+   "overnight_wait_new": "8 minutes",
+   "daytime_wait_today": "12 minutes",
+   "daytime_wait_new": "7 minutes",
+   "model_typical_miss": "27%",
+   "real_overnight_daily_swing": "22 minutes",
+   "real_daytime_daily_swing": "25 minutes",
+   "days_to_see_overnight_gain": 1975,
+   "days_to_rule_out_15_minute_daytime_slowdown": 43,
+   "step_two_ai_all_day_median": "7 minutes",
+   "step_two_ai_all_day_daytime_wait": "7 minutes",
+   "step_two_ai_closed_per_day": 110
+  },
+  "memo": {
+   "decision": "Turn on the AI agent for all contacts, all day and night, at one site, with no change to agent schedules. The model says the typical wait falls from 9 minutes to 7 minutes, and the biggest gain is in the daytime, where waits fall from 12 minutes to 7 minutes. The model has a typical miss of 27% against real waits, and this test exists to check it.",
+   "what_changes": "Every hour of the day, the AI agent greets each contact first and tries to solve it. We assume it closes 60% of what it takes on, about 110 contacts a day out of 860. Anything it cannot close goes straight to a human agent along with what the customer already said. Overnight, the AI agent takes the first pass and agents pick up what is left, which the model says brings the overnight wait from 10 minutes to 8 minutes. In the daytime, agents work the same shifts and spend the time saved on the harder contacts. Total agent hours stay the same at 105 a day, and no hours are moved between shifts. One tradeoff is that the share answered within an hour dips from 99% to 97% in the model.",
+   "test": "Run it at one site for 43 days, the time needed to rule out a 15 minute daytime slowdown. Proving the overnight gain would take 1975 days, because real overnight waits already swing by 22 minutes from day to day, so this test cannot confirm that part and will not try. Daytime waits also swing by 25 minutes a day, so we judge the trend over the full period, not single days. Each day, measure the typical daytime wait, the typical overnight wait, the share answered within an hour, how many contacts the AI agent closes, and how often customers ask for a human or complain about the AI.",
+   "stop_rules": [
+    "Stop if the typical daytime wait runs above today's 12 minutes for most of a week.",
+    "Stop if the share answered within an hour falls below 97% for most of a week.",
+    "Stop if the AI agent closes far fewer than 110 contacts a day for a full week.",
+    "Stop if complaints about the AI agent rise clearly above today's level."
+   ],
+   "prove_wrong": [
+    "After 43 days the typical daytime wait has not moved down toward 7 minutes.",
+    "The AI agent closes well under 60% of what it takes on, or well under 110 contacts a day.",
+    "Real waits land further from the model than its typical miss of 27%."
+   ],
+   "ask": "Approve turning the AI agent on for all contacts at one site for 43 days, with agent schedules unchanged at 105 hours a day. Also name one analyst to pull the daily wait and AI close numbers and flag any stop rule the day it trips."
+  },
+  "checked": true,
+  "attempts": 1
+ },
+ "cable-internet": {
+  "setting": {
+   "moveK": 3,
+   "containment": 0.6,
+   "aht": 6,
+   "aiMode": "always"
+  },
+  "facts": {
+   "team": "Cable and internet",
+   "days_of_data": 42,
+   "contacts_per_day": 357,
+   "agent_hours_moved_per_day": 3,
+   "agent_hours_per_day": 38,
+   "ai_close_rate_assumed": "60%",
+   "ai_alone_share_of_contacts": "18%",
+   "ai_closed_per_day": 38,
+   "ai_hours": "all day",
+   "median_today": "41 minutes",
+   "median_new": "26 minutes",
+   "within_hour_today": "59%",
+   "within_hour_new": "73%",
+   "overnight_wait_today": "111 minutes",
+   "overnight_wait_new": "37 minutes",
+   "daytime_wait_today": "49 minutes",
+   "daytime_wait_new": "50 minutes",
+   "model_typical_miss": "27%",
+   "real_overnight_daily_swing": "3.2 hours",
+   "real_daytime_daily_swing": "40 minutes",
+   "days_to_see_overnight_gain": 106,
+   "days_to_rule_out_15_minute_daytime_slowdown": 109,
+   "step_two_ai_all_day_median": "26 minutes",
+   "step_two_ai_all_day_daytime_wait": "50 minutes",
+   "step_two_ai_closed_per_day": 38
+  },
+  "memo": {
+   "decision": "Move 3 agent hours a day from daytime to overnight and turn the AI agent on all day for Cable and internet. The model says the median wait drops from 41 minutes to 26 minutes and overnight waits fall from 111 minutes to 37 minutes, while daytime waits hold about level at 50 minutes against 49 minutes today. The model typically misses real waits by 27%, so this test exists to check it before any wider rollout.",
+   "what_changes": "Total agent time stays the same at 38 hours a day. Three of those hours move out of the daytime and into the overnight, when waits are longest today. Daytime shifts run slightly thinner, and the model expects that to cost little because the AI picks up some of the load. The AI agent answers contacts at every hour of the day and night. It takes 18% of contacts on its own, and we assume it closes 60% of what it takes, about 38 contacts a day. Anything the AI cannot close goes to an agent as it does now.",
+   "test": "Run it at one site for 106 days, since that is how long the data says it takes to see the overnight gain through the normal day to day swing of 3.2 hours. Ruling out a small daytime slowdown would take 109 days, about as long, and daytime waits swing by 40 minutes from day to day on their own. That is why the stop rules below guard the daytime while the test runs. Measure the median wait against 41 minutes today and 26 minutes expected, the share answered within an hour against 59% today and 73% expected, overnight waits against 111 minutes and 37 minutes, daytime waits against 49 minutes and 50 minutes, and how many contacts the AI closes each day against 38.",
+   "stop_rules": [
+    "Stop if daytime waits run above today's 49 minutes by more than the normal daily swing of 40 minutes for several days in a row.",
+    "Stop if the AI closes well under 60% of the contacts it takes on, so agents get more work than planned.",
+    "Stop if overnight waits get worse than today's 111 minutes.",
+    "Stop if customers who start with the AI complain or come back more often than customers do today."
+   ],
+   "prove_wrong": [
+    "Overnight waits stay near 111 minutes instead of moving toward 37 minutes by the end of the 106 days.",
+    "The median wait stays near 41 minutes rather than near 26 minutes, or the share answered within an hour stays near 59% rather than near 73%.",
+    "Daytime waits move away from 49 minutes by more than the model's typical miss of 27% can explain."
+   ],
+   "ask": "Approve a 106 day test at one site that moves 3 agent hours a day to overnight and turns the AI agent on all day, with total agent hours held at 38. Ask for a weekly report on waits and AI closes so we can stop early if a stop rule is hit."
+  },
+  "checked": true,
+  "attempts": 1
+ }
+}
